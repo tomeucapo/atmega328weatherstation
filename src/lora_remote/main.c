@@ -291,16 +291,7 @@ int main(void)
 
 #if LORA_DEBUG_UART
             debug_uart_string_P(PSTR("LED OFF, send returned: "));
-            if(tx_ok)
-                debug_uart_string_P(PSTR("OK\r\n"));
-            else if(sx127x_get_spi_error_phase() == 0)
-                debug_uart_string_P(PSTR("TIMEOUT waiting TxDone\r\n"));
-            else
-            {
-                debug_uart_string_P(PSTR("SPI ERROR phase="));
-                debug_uart_u16(sx127x_get_spi_error_phase());
-                debug_uart_string_P(PSTR("\r\n"));
-            }
+            debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT\r\n"));
 #else
             (void)tx_ok;
 #endif

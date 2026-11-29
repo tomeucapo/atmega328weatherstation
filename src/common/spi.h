@@ -7,6 +7,5 @@
 // El pin CS lo controla cada dispositivo (SX127x).
 void spi_init(void);
 uint8_t spi_transfer(uint8_t data);
-uint8_t spi_transfer_failed(void);
 
 #endif

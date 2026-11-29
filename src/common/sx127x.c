@@ -46,19 +46,6 @@
 
 static uint8_t sx127x_version;
 static uint8_t sx127x_rf_enabled;
-static uint8_t sx127x_spi_failed;
-static uint8_t sx127x_spi_error_phase;
-
-#define SPI_ERROR_NONE       0
-#define SPI_ERROR_STANDBY    1
-#define SPI_ERROR_FIFO_ADDR  2
-#define SPI_ERROR_LENGTH     3
-#define SPI_ERROR_FIFO_DATA  4
-#define SPI_ERROR_DIO_MAP    5
-#define SPI_ERROR_IRQ_CLEAR  6
-#define SPI_ERROR_TX_MODE    7
-#define SPI_ERROR_IRQ_POLL   8
-#define SPI_ERROR_CLEANUP    9
 
 // FRF = freq * 2^19 / 32 MHz
 #define SX127X_FRF ((uint32_t)(((uint64_t)SX127X_FREQ_HZ * 524288ULL) / 32000000ULL))
@@ -70,11 +57,9 @@ static uint8_t sx127x_write_reg(uint8_t reg, uint8_t val)
 {
     CS_LOW();
     spi_transfer((uint8_t)(reg | 0x80));
-    sx127x_spi_failed = spi_transfer_failed();
     spi_transfer(val);
-    sx127x_spi_failed |= spi_transfer_failed();
     CS_HIGH();
-    return sx127x_spi_failed ? 0 : val;
+    return val;
 }
 
 static uint8_t sx127x_read_reg(uint8_t reg)
@@ -84,13 +69,11 @@ static uint8_t sx127x_read_reg(uint8_t reg)
     CS_LOW();
     _delay_us(2);
     spi_transfer((uint8_t)(reg & 0x7F));
-    sx127x_spi_failed = spi_transfer_failed();
     val = spi_transfer(0x00);
-    sx127x_spi_failed |= spi_transfer_failed();
     _delay_us(2);
     CS_HIGH();
 
-    return sx127x_spi_failed ? 0xFF : val;
+    return val;
 }
 
 uint8_t sx127x_read_register(uint8_t reg)
@@ -102,12 +85,10 @@ static void sx127x_write_burst(uint8_t reg, const uint8_t *buf, uint8_t len)
 {
     CS_LOW();
     spi_transfer((uint8_t)(reg | 0x80));
-    sx127x_spi_failed = spi_transfer_failed();
 
     for(uint8_t i = 0; i < len; i++)
     {
         spi_transfer(buf[i]);
-        sx127x_spi_failed |= spi_transfer_failed();
     }
 
     CS_HIGH();
@@ -117,12 +98,10 @@ static void sx127x_read_burst(uint8_t reg, uint8_t *buf, uint8_t len)
 {
     CS_LOW();
     spi_transfer((uint8_t)(reg & 0x7F));
-    sx127x_spi_failed = spi_transfer_failed();
 
     for(uint8_t i = 0; i < len; i++)
     {
         buf[i] = spi_transfer(0x00);
-        sx127x_spi_failed |= spi_transfer_failed();
     }
 
     CS_HIGH();
@@ -139,12 +118,6 @@ static uint8_t sx127x_wait_irq(uint8_t mask, uint16_t timeout_ms)
     {
         uint8_t flags = sx127x_read_reg(REG_IRQ_FLAGS);
 
-        if(sx127x_spi_failed)
-        {
-            sx127x_spi_error_phase = SPI_ERROR_IRQ_POLL;
-            return 0;
-        }
-
         if(flags & mask)
             return flags;
 
@@ -152,11 +125,6 @@ static uint8_t sx127x_wait_irq(uint8_t mask, uint16_t timeout_ms)
     }
 
     return 0;
-}
-
-uint8_t sx127x_get_spi_error_phase(void)
-{
-    return sx127x_spi_error_phase;
 }
 
 void sx127x_reset(void)
@@ -273,71 +241,22 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 {
     uint8_t ok;
 
-    sx127x_spi_failed = 0;
-    sx127x_spi_error_phase = SPI_ERROR_NONE;
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
         return 0;
 
     sx127x_standby();
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_STANDBY;
-        return 0;
-    }
     sx127x_write_reg(REG_FIFO_ADDR_PTR, 0x00);
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_FIFO_ADDR;
-        return 0;
-    }
     sx127x_write_reg(REG_PAYLOAD_LENGTH, len);
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_LENGTH;
-        return 0;
-    }
     sx127x_write_burst(REG_FIFO, data, len);
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_FIFO_DATA;
-        return 0;
-    }
 
     sx127x_write_reg(REG_DIO_MAPPING1, 0x40);   // DIO0 = TxDone
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_DIO_MAP;
-        return 0;
-    }
     sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_IRQ_CLEAR;
-        return 0;
-    }
     sx127x_write_reg(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX));
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_TX_MODE;
-        return 0;
-    }
 
     ok = (uint8_t)(sx127x_wait_irq(IRQ_TX_DONE, 3000) != 0);
-    if(sx127x_spi_failed)
-        return 0;
 
     sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_CLEANUP;
-        return 0;
-    }
     sx127x_set_rx();
-    if(sx127x_spi_failed)
-    {
-        sx127x_spi_error_phase = SPI_ERROR_CLEANUP;
-        return 0;
-    }
 
     return ok;
 }
