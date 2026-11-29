@@ -330,7 +330,9 @@ int main(void)
 #endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("D"));
+            debug_uart_string_P(PSTR("D SPIERR="));
+            debug_uart_u16(sx127x_get_tx_spi_error());
+            debug_uart_string_P(PSTR("\r\n"));
 #endif
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
