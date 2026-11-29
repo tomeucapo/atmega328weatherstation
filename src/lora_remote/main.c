@@ -49,14 +49,14 @@
 
 #if LORA_DEBUG_UART
 #define DEBUG_UART_BAUD 9600UL
-#define DEBUG_UART_UBRR ((F_CPU / (8UL * DEBUG_UART_BAUD)) - 1UL)
+#define DEBUG_UART_UBRR ((F_CPU / (16UL * DEBUG_UART_BAUD)) - 1UL)
 
 static void debug_uart_init(void)
 {
     // PD1/TXD es la salida hardware UART: dejar que el periférico la gobierne.
-    UCSR0A = (1 << U2X0);
+    UCSR0A = 0;
     UBRR0H = (uint8_t)(DEBUG_UART_UBRR >> 8);
-    UBRR0L = (uint8_t)DEBUG_UART_UBRR; // 9615 baud a 8 MHz.
+    UBRR0L = (uint8_t)DEBUG_UART_UBRR; // Modo normal: ~9615 baud a 8 MHz.
     UCSR0B = (1 << TXEN0); // Solo transmision; no se usa RX
     UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); // 8N1
 }
