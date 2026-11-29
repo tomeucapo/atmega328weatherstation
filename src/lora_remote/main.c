@@ -123,7 +123,6 @@ static void led_blink(uint8_t n)
     }
 }
 
-#if LORA_NODE_ID == 2
 static void sleep_8s(void)
 {
     cli();
@@ -146,7 +145,6 @@ static void sleep_period(void)
     for(uint8_t i = 0; i < (TX_PERIOD_S + WDT_PERIOD_S - 1) / WDT_PERIOD_S; i++)
         sleep_8s();
 }
-#endif
 
 // Mide VIN antes del regulador usando PC0/ADC0 y AVCC como referencia.
 static uint16_t read_battery_mv(void)
@@ -190,7 +188,8 @@ int main(void)
 {
     uint16_t seq = 0;
 
-    // Temporalmente no apagar periféricos durante el diagnóstico SPI/LoRa.
+    // El nodo usa SPI, UART (solo debug) y ADC; mantener los periféricos
+    // requeridos habilitados. El ahorro de energía se limita al modo sleep.
 #if LORA_DEBUG_UART
     debug_uart_init();
     debug_uart_string_P(PSTR("LoRa remote boot, node="));
@@ -309,43 +308,13 @@ int main(void)
 
             LED_PORT |= (1 << TX_ACTIV_LED_BIT);
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("B SPCR=0x"));
-            debug_uart_hex8(SPCR);
-            debug_uart_string_P(PSTR(" PRR=0x"));
-            debug_uart_hex8(PRR);
-            debug_uart_string_P(PSTR(" DDRB=0x"));
-            debug_uart_hex8(DDRB);
-            debug_uart_string_P(PSTR(" SPSR=0x"));
-            debug_uart_hex8(SPSR);
-            debug_uart_string_P(PSTR("\r\n"));
-#endif
-            power_spi_enable();
-            spi_init();
-#if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("C SPI reinit SPCR=0x"));
-            debug_uart_hex8(SPCR);
-            debug_uart_string_P(PSTR(" PRR=0x"));
-            debug_uart_hex8(PRR);
-            debug_uart_string_P(PSTR("\r\n"));
+            debug_uart_string_P(PSTR("TX start\r\n"));
 #endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
-#if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("D SPIERR="));
-            debug_uart_u16(sx127x_get_tx_spi_error());
-            debug_uart_string_P(PSTR(" STAGE="));
-            debug_uart_u16(sx127x_get_tx_spi_stage());
-            debug_uart_string_P(PSTR(" SPCR=0x"));
-            debug_uart_hex8(SPCR);
-            debug_uart_string_P(PSTR(" SPSR=0x"));
-            debug_uart_hex8(SPSR);
-            debug_uart_string_P(PSTR(" PRR=0x"));
-            debug_uart_hex8(PRR);
-            debug_uart_string_P(PSTR("\r\n"));
-#endif
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("E send result="));
+            debug_uart_string_P(PSTR("TX result="));
             debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT\r\n"));
 #else
             (void)tx_ok;
@@ -361,11 +330,10 @@ int main(void)
             led_blink(1);
         }
 
-        // Mantener el nodo despierto durante diagnóstico: evita que el ahorro
-        // de energía o el watchdog enmascaren fallos de transmisión.
 #if LORA_DEBUG_UART
         debug_uart_string_P(PSTR("Loop continues\r\n"));
 #endif
-        _delay_ms(5000);
+        sx127x_sleep();
+        sleep_period();
     }
 }

@@ -10,6 +10,9 @@
 
 void spi_init(void)
 {
+    // PB2/SS debe ser salida para que el ATmega328P no abandone el modo maestro.
+    DDRB |= (1 << DDB2);
+    PORTB |= (1 << PORTB2);
     DDRB |= (1 << DDB3) | (1 << DDB5);  // MOSI y SCK como salida
     DDRB &= ~(1 << DDB4);               // MISO como entrada
 
@@ -24,25 +27,5 @@ uint8_t spi_transfer(uint8_t data)
     while(!(SPSR & (1 << SPIF)))
         ;
 
-    return SPDR;
-}
-
-uint8_t spi_transfer_bounded(uint8_t data, uint16_t timeout, uint8_t *ok)
-{
-    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
-    SPSR &= (uint8_t)~(1 << SPI2X);
-    SPCR |= (1 << SPE) | (1 << MSTR);
-    SPDR = data;
-
-    while(!(SPSR & (1 << SPIF)) && timeout)
-        timeout--;
-
-    if(!(SPSR & (1 << SPIF)))
-    {
-        *ok = 0;
-        return 0xFF;
-    }
-
-    *ok = 1;
     return SPDR;
 }
