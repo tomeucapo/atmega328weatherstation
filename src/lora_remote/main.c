@@ -230,6 +230,31 @@ int main(void)
     LED_PORT &= (uint8_t)~(1 << STATUS_LED_BIT);
 #if LORA_DEBUG_UART
     debug_uart_string_P(PSTR("SX127x OK\r\n"));
+    {
+        uint8_t spcr;
+        uint8_t spsr;
+        uint8_t ddrb;
+        uint8_t portb;
+        uint8_t version = 0xFF;
+        uint8_t probe_ok = sx127x_debug_spi_probe(&spcr, &spsr, &ddrb,
+                                                  &portb, &version);
+
+        debug_uart_string_P(PSTR("SPI SPCR="));
+        debug_uart_u16(spcr);
+        debug_uart_string_P(PSTR(" SPSR="));
+        debug_uart_u16(spsr);
+        debug_uart_string_P(PSTR(" DDRB="));
+        debug_uart_u16(ddrb);
+        debug_uart_string_P(PSTR(" PORTB="));
+        debug_uart_u16(portb);
+        debug_uart_string_P(PSTR(" VERSION="));
+        debug_uart_u16(version);
+        debug_uart_string_P(probe_ok ? PSTR(" PROBE=OK\r\n") :
+                                       PSTR(" PROBE=SPI_TIMEOUT\r\n"));
+    }
+    debug_uart_string_P(PSTR("SCK TEST: send 0x55 now; measure PB5\r\n"));
+    sx127x_debug_spi_clock_test();
+    debug_uart_string_P(PSTR("SCK TEST DONE\r\n"));
 #endif
 
     sei();

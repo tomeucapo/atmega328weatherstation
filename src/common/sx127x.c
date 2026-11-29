@@ -82,6 +82,19 @@ static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t val)
     return ok;
 }
 
+static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
+{
+    uint8_t ok = 1;
+
+    CS_LOW();
+    spi_transfer_bounded((uint8_t)(reg & 0x7F), SX127X_SPI_TIMEOUT, &ok);
+    if(ok)
+        *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
+    CS_HIGH();
+
+    return ok;
+}
+
 static uint8_t sx127x_write_burst_bounded(uint8_t reg,
                                          const uint8_t *buf,
                                          uint8_t len)
@@ -98,7 +111,7 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
     return ok;
 }
 
-static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
+static uint8_t sx127x_read_reg_debug(uint8_t reg, uint8_t *value)
 {
     uint8_t ok = 1;
 
@@ -306,6 +319,26 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 uint8_t sx127x_get_send_error(void)
 {
     return sx127x_send_error;
+}
+
+uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
+                               uint8_t *ddrb, uint8_t *portb,
+                               uint8_t *version)
+{
+    *spcr = SPCR;
+    *spsr = SPSR;
+    *ddrb = DDRB;
+    *portb = PORTB;
+    return sx127x_read_reg_debug(REG_VERSION, version);
+}
+
+void sx127x_debug_spi_clock_test(void)
+{
+    uint8_t ok = 1;
+
+    CS_HIGH();
+    spi_init();
+    spi_transfer_bounded(0x55, SX127X_SPI_TIMEOUT, &ok);
 }
 
 uint8_t sx127x_poll_rx(uint8_t *buf, uint8_t *len)
