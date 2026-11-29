@@ -126,6 +126,16 @@ static uint8_t sx127x_read_reg_debug(uint8_t reg, uint8_t *value)
     return ok;
 }
 
+static void sx127x_spi_force_enable(void)
+{
+    power_spi_enable();
+    PRR &= (uint8_t)~(1 << PRSPI);
+    DDRB |= (1 << DDB3) | (1 << DDB5);
+    DDRB &= (uint8_t)~(1 << DDB4);
+    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
+    SPSR &= (uint8_t)~(1 << SPI2X);
+}
+
 static uint8_t sx127x_read_reg(uint8_t reg)
 {
     uint8_t val;
@@ -178,8 +188,9 @@ uint8_t sx127x_init(void)
 
     sx127x_rf_enabled = 1;
 
-    // Asegurar que el dominio SPI no está detenido por el registro PRR.
-    power_spi_enable();
+    // Forzar configuración SPI porque el periférico apareció deshabilitado
+    // en los registros de diagnóstico (SPCR=0x51, SPE=0).
+    sx127x_spi_force_enable();
 
     // NSS alto antes de habilitar la salida para evitar seleccionar el radio.
     SX127X_CS_PORT |= (uint8_t)(1 << SX127X_CS_BIT);
@@ -332,8 +343,7 @@ uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
 {
     uint8_t ok;
 
-    CS_HIGH();
-    spi_init();
+    sx127x_spi_force_enable();
     *spcr = SPCR;
     *spsr = SPSR;
     *ddrb = DDRB;
@@ -346,8 +356,8 @@ void sx127x_debug_spi_clock_test(void)
 {
     uint8_t ok = 1;
 
+    sx127x_spi_force_enable();
     CS_HIGH();
-    spi_init();
     spi_transfer_bounded(0x55, SX127X_SPI_TIMEOUT, &ok);
 }
 
