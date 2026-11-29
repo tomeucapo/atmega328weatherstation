@@ -1,4 +1,5 @@
 #include <avr/io.h>
+#include <avr/power.h>
 #include <util/delay.h>
 #include "spi.h"
 #include "sx127x_pins.h"
@@ -176,6 +177,9 @@ uint8_t sx127x_init(void)
     uint8_t attempt;
 
     sx127x_rf_enabled = 1;
+
+    // Asegurar que el dominio SPI no está detenido por el registro PRR.
+    power_spi_enable();
 
     // NSS alto antes de habilitar la salida para evitar seleccionar el radio.
     SX127X_CS_PORT |= (uint8_t)(1 << SX127X_CS_BIT);
