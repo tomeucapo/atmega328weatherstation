@@ -50,6 +50,7 @@
 static uint8_t sx127x_version;
 static uint8_t sx127x_rf_enabled;
 static uint8_t sx127x_tx_spi_error;
+static uint8_t sx127x_tx_spi_stage;
 
 // FRF = freq * 2^19 / 32 MHz
 #define SX127X_FRF ((uint32_t)(((uint64_t)SX127X_FREQ_HZ * 524288ULL) / 32000000ULL))
@@ -87,6 +88,11 @@ static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t value)
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
+    if(!ok)
+    {
+        CS_HIGH();
+        return 0;
+    }
     if(ok)
         (void)spi_transfer_bounded(value, SX127X_SPI_TIMEOUT, &ok);
     CS_HIGH();
@@ -102,6 +108,11 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
+    if(!ok)
+    {
+        CS_HIGH();
+        return 0;
+    }
     for(uint8_t i = 0; ok && i < len; i++)
         (void)spi_transfer_bounded(data[i], SX127X_SPI_TIMEOUT, &ok);
     CS_HIGH();
@@ -115,6 +126,11 @@ static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg & 0x7F),
                                SX127X_SPI_TIMEOUT, &ok);
+    if(!ok)
+    {
+        CS_HIGH();
+        return 0;
+    }
     if(ok)
         *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
     CS_HIGH();
@@ -262,28 +278,39 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
     uint8_t irq_flags = 0;
 
     sx127x_tx_spi_error = 0;
+    sx127x_tx_spi_stage = 0;
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
         return 0;
 
-    if(!sx127x_write_reg_bounded(REG_OP_MODE, MODE_LORA | MODE_STDBY) ||
-       !sx127x_write_reg_bounded(REG_FIFO_ADDR_PTR, 0x00) ||
-       !sx127x_write_reg_bounded(REG_PAYLOAD_LENGTH, len) ||
-       !sx127x_write_burst_bounded(REG_FIFO, data, len) ||
-       !sx127x_write_reg_bounded(REG_DIO_MAPPING1, 0x40) ||
-       !sx127x_write_reg_bounded(REG_IRQ_FLAGS, 0xFF) ||
-       !sx127x_write_reg_bounded(REG_OP_MODE, MODE_LORA | MODE_TX))
-    {
-        sx127x_tx_spi_error = 1;
-        return 0;
-    }
+    sx127x_tx_spi_stage = 1;
+    if(!sx127x_write_reg_bounded(REG_OP_MODE, MODE_LORA | MODE_STDBY))
+        goto spi_error;
+    sx127x_tx_spi_stage = 2;
+    if(!sx127x_write_reg_bounded(REG_FIFO_ADDR_PTR, 0x00))
+        goto spi_error;
+    sx127x_tx_spi_stage = 3;
+    if(!sx127x_write_reg_bounded(REG_PAYLOAD_LENGTH, len))
+        goto spi_error;
+    sx127x_tx_spi_stage = 4;
+    if(!sx127x_write_burst_bounded(REG_FIFO, data, len))
+        goto spi_error;
+    sx127x_tx_spi_stage = 5;
+    if(!sx127x_write_reg_bounded(REG_DIO_MAPPING1, 0x40))
+        goto spi_error;
+    sx127x_tx_spi_stage = 6;
+    if(!sx127x_write_reg_bounded(REG_IRQ_FLAGS, 0xFF))
+        goto spi_error;
+    sx127x_tx_spi_stage = 7;
+    if(!sx127x_write_reg_bounded(REG_OP_MODE, MODE_LORA | MODE_TX))
+        goto spi_error;
 
+    sx127x_tx_spi_stage = 8;
     for(uint16_t timeout = 0; timeout < 3000; timeout++)
     {
+        sx127x_tx_spi_stage = 9;
         if(!sx127x_read_reg_bounded(REG_IRQ_FLAGS, &irq_flags))
-        {
-            sx127x_tx_spi_error = 1;
-            return 0;
-        }
+            goto spi_error;
+        sx127x_tx_spi_stage = 8;
         if(irq_flags & IRQ_TX_DONE)
         {
             sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
@@ -294,11 +321,20 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
     }
 
     return 0;
+
+spi_error:
+    sx127x_tx_spi_error = 1;
+    return 0;
 }
 
 uint8_t sx127x_get_tx_spi_error(void)
 {
     return sx127x_tx_spi_error;
+}
+
+uint8_t sx127x_get_tx_spi_stage(void)
+{
+    return sx127x_tx_spi_stage;
 }
 
 uint8_t sx127x_poll_rx(uint8_t *buf, uint8_t *len)
