@@ -89,6 +89,13 @@ static void debug_uart_u16(uint16_t value)
     debug_uart_string(buf);
 }
 
+static void debug_uart_hex8(uint8_t value)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    debug_uart_char(hex[(value >> 4) & 0x0F]);
+    debug_uart_char(hex[value & 0x0F]);
+}
+
 static void debug_uart_float(float value, uint8_t precision)
 {
     char buf[16];
@@ -239,20 +246,20 @@ int main(void)
         uint8_t probe_ok = sx127x_debug_spi_probe(&spcr, &spsr, &ddrb,
                                                   &portb, &version);
 
-        debug_uart_string_P(PSTR("SPI SPCR="));
-        debug_uart_u16(spcr);
-        debug_uart_string_P(PSTR(" SPSR="));
-        debug_uart_u16(spsr);
-        debug_uart_string_P(PSTR(" DDRB="));
-        debug_uart_u16(ddrb);
-        debug_uart_string_P(PSTR(" PORTB="));
-        debug_uart_u16(portb);
-        debug_uart_string_P(PSTR(" VERSION="));
-        debug_uart_u16(version);
+        debug_uart_string_P(PSTR("SPI SPCR=0x"));
+        debug_uart_hex8(spcr);
+        debug_uart_string_P(PSTR(" SPSR=0x"));
+        debug_uart_hex8(spsr);
+        debug_uart_string_P(PSTR(" DDRB=0x"));
+        debug_uart_hex8(ddrb);
+        debug_uart_string_P(PSTR(" PORTB=0x"));
+        debug_uart_hex8(portb);
+        debug_uart_string_P(PSTR(" VERSION=0x"));
+        debug_uart_hex8(version);
         debug_uart_string_P(probe_ok ? PSTR(" PROBE=OK\r\n") :
-                                       PSTR(" PROBE=SPI_TIMEOUT\r\n"));
+                                       PSTR(" PROBE=SPI TIMEOUT\r\n"));
     }
-    debug_uart_string_P(PSTR("SCK TEST: send 0x55 now; measure PB5\r\n"));
+    debug_uart_string_P(PSTR("SCK TEST: byte 0x55; measure PB5 now\r\n"));
     sx127x_debug_spi_clock_test();
     debug_uart_string_P(PSTR("SCK TEST DONE\r\n"));
 #endif

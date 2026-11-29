@@ -116,7 +116,8 @@ static uint8_t sx127x_read_reg_debug(uint8_t reg, uint8_t *value)
     uint8_t ok = 1;
 
     CS_LOW();
-    spi_transfer_bounded((uint8_t)(reg & 0x7F), SX127X_SPI_TIMEOUT, &ok);
+    (void)spi_transfer_bounded((uint8_t)(reg & 0x7F),
+                               SX127X_SPI_TIMEOUT, &ok);
     if(ok)
         *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
     CS_HIGH();
@@ -325,11 +326,16 @@ uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
                                uint8_t *ddrb, uint8_t *portb,
                                uint8_t *version)
 {
+    uint8_t ok;
+
+    CS_HIGH();
+    spi_init();
     *spcr = SPCR;
     *spsr = SPSR;
     *ddrb = DDRB;
     *portb = PORTB;
-    return sx127x_read_reg_debug(REG_VERSION, version);
+    ok = sx127x_read_reg_debug(REG_VERSION, version);
+    return ok;
 }
 
 void sx127x_debug_spi_clock_test(void)
