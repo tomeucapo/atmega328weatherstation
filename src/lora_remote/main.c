@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <avr/pgmspace.h>
 #include "twi.h"
+#include "spi.h"
 #include "bme280.h"
 #include "sx127x.h"
 #include "lora_proto.h"
@@ -318,14 +319,23 @@ int main(void)
             debug_uart_hex8(SPSR);
             debug_uart_string_P(PSTR("\r\n"));
 #endif
+            power_spi_enable();
+            spi_init();
+#if LORA_DEBUG_UART
+            debug_uart_string_P(PSTR("C SPI reinit SPCR=0x"));
+            debug_uart_hex8(SPCR);
+            debug_uart_string_P(PSTR(" PRR=0x"));
+            debug_uart_hex8(PRR);
+            debug_uart_string_P(PSTR("\r\n"));
+#endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("C"));
+            debug_uart_string_P(PSTR("D"));
 #endif
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("D send result="));
+            debug_uart_string_P(PSTR("E send result="));
             debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT\r\n"));
 #else
             (void)tx_ok;
