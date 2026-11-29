@@ -40,11 +40,6 @@ void sx127x_sleep(void);
 // Transmite un paquete (max. SX127X_MAX_PAYLOAD) y vuelve a RX.
 // Devuelve 1 si se completo el TxDone.
 uint8_t sx127x_send(const uint8_t *data, uint8_t len);
-uint8_t sx127x_get_send_error(void);
-uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
-                               uint8_t *ddrb, uint8_t *portb,
-                               uint8_t *version);
-void sx127x_debug_spi_clock_test(void);
 
 
 // Saca un paquete si ya llego. Devuelve 1 y actualiza *len.

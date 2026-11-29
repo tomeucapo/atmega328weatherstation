@@ -89,13 +89,6 @@ static void debug_uart_u16(uint16_t value)
     debug_uart_string(buf);
 }
 
-static void debug_uart_hex8(uint8_t value)
-{
-    static const char hex[] = "0123456789ABCDEF";
-    debug_uart_char(hex[(value >> 4) & 0x0F]);
-    debug_uart_char(hex[value & 0x0F]);
-}
-
 static void debug_uart_float(float value, uint8_t precision)
 {
     char buf[16];
@@ -238,13 +231,10 @@ int main(void)
 #if LORA_DEBUG_UART
     debug_uart_string_P(PSTR("SX127x OK\r\n"));
     {
-        uint8_t spcr;
-        uint8_t spsr;
-        uint8_t ddrb;
-        uint8_t portb;
-        uint8_t version = 0xFF;
-        uint8_t probe_ok = sx127x_debug_spi_probe(&spcr, &spsr, &ddrb,
-                                                  &portb, &version);
+        uint8_t spcr = SPCR;
+        uint8_t spsr = SPSR;
+        uint8_t ddrb = DDRB;
+        uint8_t portb = PORTB;
 
         debug_uart_string_P(PSTR("SPI SPCR=0x"));
         debug_uart_hex8(spcr);
@@ -254,14 +244,8 @@ int main(void)
         debug_uart_hex8(ddrb);
         debug_uart_string_P(PSTR(" PORTB=0x"));
         debug_uart_hex8(portb);
-        debug_uart_string_P(PSTR(" VERSION=0x"));
-        debug_uart_hex8(version);
-        debug_uart_string_P(probe_ok ? PSTR(" PROBE=OK\r\n") :
-                                       PSTR(" PROBE=SPI TIMEOUT\r\n"));
+        debug_uart_string_P(PSTR("\r\n"));
     }
-    debug_uart_string_P(PSTR("SCK TEST: byte 0x55; measure PB5 now\r\n"));
-    sx127x_debug_spi_clock_test();
-    debug_uart_string_P(PSTR("SCK TEST DONE\r\n"));
 #endif
 
     sei();
@@ -323,14 +307,7 @@ int main(void)
 
 #if LORA_DEBUG_UART
             debug_uart_string_P(PSTR("LED OFF, send returned: "));
-            if(tx_ok)
-                debug_uart_string_P(PSTR("OK\r\n"));
-            else
-            {
-                debug_uart_string_P(PSTR("ERROR "));
-                debug_uart_u16(sx127x_get_send_error());
-                debug_uart_string_P(PSTR("\r\n"));
-            }
+            debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT\r\n"));
 #else
             (void)tx_ok;
 #endif

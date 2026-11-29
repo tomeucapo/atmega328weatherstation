@@ -1,6 +1,6 @@
 #include <avr/io.h>
-#include <avr/interrupt.h>
 #include <util/delay.h>
+#include <avr/power.h>
 #include "spi.h"
 #include "sx127x_pins.h"
 #include "sx127x.h"
@@ -47,30 +47,6 @@
 
 static uint8_t sx127x_version;
 static uint8_t sx127x_rf_enabled;
-static uint8_t sx127x_send_error;
-
-#define SX127X_SEND_ERR_NONE       0
-#define SX127X_SEND_ERR_SPI        1
-#define SX127X_SEND_ERR_TXDONE     2
-
-#define SX127X_SPI_TIMEOUT         60000U
-
-static void sx127x_spi_write_control(uint8_t value)
-{
-    uint8_t saved_sreg = SREG;
-    cli();
-    SPCR = value;
-    SREG = saved_sreg;
-}
-
-static void sx127x_spi_configure(void)
-{
-    PRR &= (uint8_t)~(1 << PRSPI);
-    DDRB |= (1 << DDB3) | (1 << DDB5);
-    DDRB &= (uint8_t)~(1 << DDB4);
-    sx127x_spi_write_control((1 << SPE) | (1 << MSTR) | (1 << SPR0));
-    SPSR &= (uint8_t)~(1 << SPI2X);
-}
 
 // FRF = freq * 2^19 / 32 MHz
 #define SX127X_FRF ((uint32_t)(((uint64_t)SX127X_FREQ_HZ * 524288ULL) / 32000000ULL))
@@ -87,62 +63,6 @@ static uint8_t sx127x_write_reg(uint8_t reg, uint8_t val)
     return val;
 }
 
-static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t val)
-{
-    uint8_t ok = 1;
-
-    CS_LOW();
-    spi_transfer_bounded((uint8_t)(reg | 0x80), SX127X_SPI_TIMEOUT, &ok);
-    if(ok)
-        spi_transfer_bounded(val, SX127X_SPI_TIMEOUT, &ok);
-    CS_HIGH();
-
-    return ok;
-}
-
-static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
-{
-    uint8_t ok = 1;
-
-    CS_LOW();
-    spi_transfer_bounded((uint8_t)(reg & 0x7F), SX127X_SPI_TIMEOUT, &ok);
-    if(ok)
-        *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
-    CS_HIGH();
-
-    return ok;
-}
-
-static uint8_t sx127x_write_burst_bounded(uint8_t reg,
-                                         const uint8_t *buf,
-                                         uint8_t len)
-{
-    uint8_t ok = 1;
-
-    CS_LOW();
-    spi_transfer_bounded((uint8_t)(reg | 0x80), SX127X_SPI_TIMEOUT, &ok);
-
-    for(uint8_t i = 0; ok && i < len; i++)
-        spi_transfer_bounded(buf[i], SX127X_SPI_TIMEOUT, &ok);
-
-    CS_HIGH();
-    return ok;
-}
-
-static uint8_t sx127x_read_reg_debug(uint8_t reg, uint8_t *value)
-{
-    uint8_t ok = 1;
-
-    CS_LOW();
-    (void)spi_transfer_bounded((uint8_t)(reg & 0x7F),
-                               SX127X_SPI_TIMEOUT, &ok);
-    if(ok)
-        *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
-    CS_HIGH();
-
-    return ok;
-}
-
 static uint8_t sx127x_read_reg(uint8_t reg)
 {
     uint8_t val;
@@ -155,6 +75,17 @@ static uint8_t sx127x_read_reg(uint8_t reg)
     CS_HIGH();
 
     return val;
+}
+
+static void sx127x_write_burst(uint8_t reg, const uint8_t *buf, uint8_t len)
+{
+    CS_LOW();
+    spi_transfer((uint8_t)(reg | 0x80));
+
+    for(uint8_t i = 0; i < len; i++)
+        spi_transfer(buf[i]);
+
+    CS_HIGH();
 }
 
 uint8_t sx127x_read_register(uint8_t reg)
@@ -195,8 +126,8 @@ uint8_t sx127x_init(void)
 
     sx127x_rf_enabled = 1;
 
-    // El nodo remoto deshabilita periféricos con PRR al arrancar; habilitar SPI.
-    sx127x_spi_configure();
+    // El nodo remoto apaga periféricos al inicio; SPI debe estar reactivado.
+    power_spi_enable();
 
     // NSS alto antes de habilitar la salida para evitar seleccionar el radio.
     SX127X_CS_PORT |= (uint8_t)(1 << SX127X_CS_BIT);
@@ -209,9 +140,8 @@ uint8_t sx127x_init(void)
     SX127X_DIO0_DDR &= (uint8_t)~(1 << SX127X_DIO0_BIT);
     SX127X_DIO0_PORT &= (uint8_t)~(1 << SX127X_DIO0_BIT);
 
-    // Mantener la configuración forzada: spi_init() se sobrescribe por un
-    // segundo consumidor del periférico en algunas revisiones del firmware.
-    sx127x_spi_configure();
+    // Configurar SPI modo 0 antes de liberar el reset del transceptor.
+    spi_init();
 
     sx127x_reset();
 
@@ -296,76 +226,33 @@ void sx127x_set_rf_enabled(uint8_t enabled)
 
 uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 {
-    uint8_t irq_flags = 0;
+    uint8_t irq_flags;
 
-    sx127x_send_error = SX127X_SEND_ERR_NONE;
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
-    {
-        sx127x_send_error = SX127X_SEND_ERR_SPI;
         return 0;
-    }
 
-    if(!sx127x_write_reg_bounded(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_STDBY)) ||
-       !sx127x_write_reg_bounded(REG_FIFO_ADDR_PTR, 0x00) ||
-       !sx127x_write_reg_bounded(REG_PAYLOAD_LENGTH, len) ||
-       !sx127x_write_burst_bounded(REG_FIFO, data, len) ||
-       !sx127x_write_reg_bounded(REG_DIO_MAPPING1, 0x40) ||
-       !sx127x_write_reg_bounded(REG_IRQ_FLAGS, 0xFF) ||
-       !sx127x_write_reg_bounded(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX)))
-    {
-        sx127x_send_error = SX127X_SEND_ERR_SPI;
-        return 0;
-    }
+    sx127x_standby();
+    sx127x_write_reg(REG_FIFO_ADDR_PTR, 0x00);
+    sx127x_write_reg(REG_PAYLOAD_LENGTH, len);
+    sx127x_write_burst(REG_FIFO, data, len);
+
+    sx127x_write_reg(REG_DIO_MAPPING1, 0x40);
+    sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
+    sx127x_write_reg(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX));
 
     for(uint16_t timeout = 0; timeout < 3000; timeout++)
     {
-        if(!sx127x_read_reg_bounded(REG_IRQ_FLAGS, &irq_flags))
-        {
-            sx127x_send_error = SX127X_SEND_ERR_SPI;
-            return 0;
-        }
-
+        irq_flags = sx127x_read_reg(REG_IRQ_FLAGS);
         if(irq_flags & IRQ_TX_DONE)
         {
             sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
             sx127x_set_rx();
             return 1;
         }
-
         _delay_ms(1);
     }
 
-    sx127x_send_error = SX127X_SEND_ERR_TXDONE;
     return 0;
-}
-
-uint8_t sx127x_get_send_error(void)
-{
-    return sx127x_send_error;
-}
-
-uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
-                               uint8_t *ddrb, uint8_t *portb,
-                               uint8_t *version)
-{
-    uint8_t ok;
-
-    sx127x_spi_configure();
-    *spcr = SPCR;
-    *spsr = SPSR;
-    *ddrb = DDRB;
-    *portb = PORTB;
-    ok = sx127x_read_reg_debug(REG_VERSION, version);
-    return ok;
-}
-
-void sx127x_debug_spi_clock_test(void)
-{
-    uint8_t ok = 1;
-
-    sx127x_spi_configure();
-    CS_HIGH();
-    spi_transfer_bounded(0x55, SX127X_SPI_TIMEOUT, &ok);
 }
 
 uint8_t sx127x_poll_rx(uint8_t *buf, uint8_t *len)
