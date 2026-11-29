@@ -1,5 +1,4 @@
 #include <avr/io.h>
-#include <avr/power.h>
 #include <avr/interrupt.h>
 #include <util/delay.h>
 #include "spi.h"
@@ -66,7 +65,7 @@ static void sx127x_spi_write_control(uint8_t value)
 
 static void sx127x_spi_configure(void)
 {
-    power_spi_enable();
+    PRR &= (uint8_t)~(1 << PRSPI);
     DDRB |= (1 << DDB3) | (1 << DDB5);
     DDRB &= (uint8_t)~(1 << DDB4);
     sx127x_spi_write_control((1 << SPE) | (1 << MSTR) | (1 << SPR0));
@@ -210,8 +209,9 @@ uint8_t sx127x_init(void)
     SX127X_DIO0_DDR &= (uint8_t)~(1 << SX127X_DIO0_BIT);
     SX127X_DIO0_PORT &= (uint8_t)~(1 << SX127X_DIO0_BIT);
 
-    // Configurar SPI modo 0 antes de liberar el reset del transceptor.
-    spi_init();
+    // Mantener la configuración forzada: spi_init() se sobrescribe por un
+    // segundo consumidor del periférico en algunas revisiones del firmware.
+    sx127x_spi_configure();
 
     sx127x_reset();
 
