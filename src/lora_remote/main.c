@@ -89,7 +89,7 @@ static void debug_uart_u16(uint16_t value)
     debug_uart_string(buf);
 }
 
-static void debug_uart_hex8(uint8_t value)
+void debug_uart_hex8(uint8_t value)
 {
     static const char hex[] = "0123456789ABCDEF";
     debug_uart_char(hex[(value >> 4) & 0x0F]);
@@ -122,6 +122,7 @@ static void led_blink(uint8_t n)
     }
 }
 
+#if LORA_NODE_ID == 2
 static void sleep_8s(void)
 {
     cli();
@@ -144,6 +145,7 @@ static void sleep_period(void)
     for(uint8_t i = 0; i < (TX_PERIOD_S + WDT_PERIOD_S - 1) / WDT_PERIOD_S; i++)
         sleep_8s();
 }
+#endif
 
 // Mide VIN antes del regulador usando PC0/ADC0 y AVCC como referencia.
 static uint16_t read_battery_mv(void)
@@ -187,18 +189,13 @@ int main(void)
 {
     uint16_t seq = 0;
 
-    // El nodo solo usa UART cuando se compila con debug; nunca usa timers.
-#if !LORA_DEBUG_UART
-    power_usart0_disable();
-#else
+    // Temporalmente no apagar periféricos durante el diagnóstico SPI/LoRa.
+#if LORA_DEBUG_UART
     debug_uart_init();
     debug_uart_string_P(PSTR("LoRa remote boot, node="));
     debug_uart_u16(LORA_NODE_ID);
     debug_uart_string_P(PSTR("\r\n"));
 #endif
-    power_timer0_disable();
-    power_timer1_disable();
-    power_timer2_disable();
 
     LED_DDR |= (1 << STATUS_LED_BIT) | (1 << TX_ACTIV_LED_BIT);
     // STATUS se mantiene encendido hasta inicializar correctamente el SX127x.
@@ -332,7 +329,11 @@ int main(void)
             led_blink(1);
         }
 
-        sx127x_sleep();
-        sleep_period();
+        // Mantener el nodo despierto durante diagnóstico: evita que el ahorro
+        // de energía o el watchdog enmascaren fallos de transmisión.
+#if LORA_DEBUG_UART
+        debug_uart_string_P(PSTR("Loop continues\r\n"));
+#endif
+        _delay_ms(5000);
     }
 }
