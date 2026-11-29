@@ -1,13 +1,10 @@
 #include <avr/io.h>
 #include <util/delay.h>
 #include <avr/power.h>
+#include <avr/pgmspace.h>
 #include "spi.h"
 #include "sx127x_pins.h"
 #include "sx127x.h"
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-extern void debug_uart_string_P(const char *s);
-extern void debug_uart_hex8(uint8_t value);
-#endif
 
 // Registros SX127x
 #define REG_FIFO                 0x00
@@ -235,49 +232,18 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
         return 0;
 
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S1"));
-#endif
     sx127x_standby();
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S2"));
-#endif
     sx127x_write_reg(REG_FIFO_ADDR_PTR, 0x00);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S3"));
-#endif
     sx127x_write_reg(REG_PAYLOAD_LENGTH, len);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S4"));
-#endif
     sx127x_write_burst(REG_FIFO, data, len);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S5"));
-#endif
 
     sx127x_write_reg(REG_DIO_MAPPING1, 0x40);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S6"));
-#endif
     sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S7"));
-#endif
     sx127x_write_reg(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX));
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("S8"));
-#endif
 
     for(uint16_t timeout = 0; timeout < 3000; timeout++)
     {
         irq_flags = sx127x_read_reg(REG_IRQ_FLAGS);
-#if defined(LORA_DEBUG_UART) && LORA_DEBUG_UART
-        if(timeout == 0)
-        {
-            debug_uart_string_P(PSTR(" IRQ="));
-            debug_uart_hex8(irq_flags);
-        }
-#endif
         if(irq_flags & IRQ_TX_DONE)
         {
             sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
