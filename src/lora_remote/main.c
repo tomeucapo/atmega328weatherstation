@@ -56,8 +56,8 @@ static void debug_uart_init(void)
     // TXD inactivo alto antes de habilitar la salida UART.
     PORTD |= (1 << PORTD1);
     DDRD |= (1 << DDD1); // PD1/TXD
-    // U2X0 reduce el error de baudios a 8 MHz: UBRR=103 para 9615 baud.
-    UCSR0A = (1 << U2X0);
+    // Modo normal: UBRR=51 a 8 MHz produce 9615 baud (~0.16 % error).
+    UCSR0A = 0;
     UBRR0H = (uint8_t)(DEBUG_UART_UBRR >> 8);
     UBRR0L = (uint8_t)DEBUG_UART_UBRR;
     UCSR0B = (1 << TXEN0); // Solo transmision; no se usa RX
