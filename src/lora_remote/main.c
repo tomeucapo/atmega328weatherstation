@@ -332,6 +332,12 @@ int main(void)
 #if LORA_DEBUG_UART
             debug_uart_string_P(PSTR("D SPIERR="));
             debug_uart_u16(sx127x_get_tx_spi_error());
+            debug_uart_string_P(PSTR(" SPCR=0x"));
+            debug_uart_hex8(SPCR);
+            debug_uart_string_P(PSTR(" SPSR=0x"));
+            debug_uart_hex8(SPSR);
+            debug_uart_string_P(PSTR(" PRR=0x"));
+            debug_uart_hex8(PRR);
             debug_uart_string_P(PSTR("\r\n"));
 #endif
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);

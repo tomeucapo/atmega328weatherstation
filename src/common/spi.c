@@ -29,6 +29,7 @@ uint8_t spi_transfer(uint8_t data)
 
 uint8_t spi_transfer_bounded(uint8_t data, uint16_t timeout, uint8_t *ok)
 {
+    SPCR |= (1 << SPE) | (1 << MSTR);
     SPDR = data;
 
     while(!(SPSR & (1 << SPIF)) && timeout)

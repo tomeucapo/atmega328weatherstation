@@ -83,6 +83,7 @@ static uint8_t sx127x_read_reg(uint8_t reg)
 static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t value)
 {
     uint8_t ok = 1;
+    SPCR |= (1 << SPE) | (1 << MSTR);
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
@@ -97,6 +98,7 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
                                           uint8_t len)
 {
     uint8_t ok = 1;
+    SPCR |= (1 << SPE) | (1 << MSTR);
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
@@ -109,6 +111,7 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
 static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
 {
     uint8_t ok = 1;
+    SPCR |= (1 << SPE) | (1 << MSTR);
     CS_LOW();
     (void)spi_transfer_bounded((uint8_t)(reg & 0x7F),
                                SX127X_SPI_TIMEOUT, &ok);
