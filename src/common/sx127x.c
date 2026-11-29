@@ -1,5 +1,6 @@
 #include <avr/io.h>
 #include <avr/power.h>
+#include <avr/interrupt.h>
 #include <util/delay.h>
 #include "spi.h"
 #include "sx127x_pins.h"
@@ -54,6 +55,23 @@ static uint8_t sx127x_send_error;
 #define SX127X_SEND_ERR_TXDONE     2
 
 #define SX127X_SPI_TIMEOUT         60000U
+
+static void sx127x_spi_write_control(uint8_t value)
+{
+    uint8_t saved_sreg = SREG;
+    cli();
+    SPCR = value;
+    SREG = saved_sreg;
+}
+
+static void sx127x_spi_configure(void)
+{
+    power_spi_enable();
+    DDRB |= (1 << DDB3) | (1 << DDB5);
+    DDRB &= (uint8_t)~(1 << DDB4);
+    sx127x_spi_write_control((1 << SPE) | (1 << MSTR) | (1 << SPR0));
+    SPSR &= (uint8_t)~(1 << SPI2X);
+}
 
 // FRF = freq * 2^19 / 32 MHz
 #define SX127X_FRF ((uint32_t)(((uint64_t)SX127X_FREQ_HZ * 524288ULL) / 32000000ULL))
@@ -126,16 +144,6 @@ static uint8_t sx127x_read_reg_debug(uint8_t reg, uint8_t *value)
     return ok;
 }
 
-static void sx127x_spi_force_enable(void)
-{
-    power_spi_enable();
-    PRR &= (uint8_t)~(1 << PRSPI);
-    DDRB |= (1 << DDB3) | (1 << DDB5);
-    DDRB &= (uint8_t)~(1 << DDB4);
-    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
-    SPSR &= (uint8_t)~(1 << SPI2X);
-}
-
 static uint8_t sx127x_read_reg(uint8_t reg)
 {
     uint8_t val;
@@ -188,9 +196,8 @@ uint8_t sx127x_init(void)
 
     sx127x_rf_enabled = 1;
 
-    // Forzar configuración SPI porque el periférico apareció deshabilitado
-    // en los registros de diagnóstico (SPCR=0x51, SPE=0).
-    sx127x_spi_force_enable();
+    // El nodo remoto deshabilita periféricos con PRR al arrancar; habilitar SPI.
+    sx127x_spi_configure();
 
     // NSS alto antes de habilitar la salida para evitar seleccionar el radio.
     SX127X_CS_PORT |= (uint8_t)(1 << SX127X_CS_BIT);
@@ -343,7 +350,7 @@ uint8_t sx127x_debug_spi_probe(uint8_t *spcr, uint8_t *spsr,
 {
     uint8_t ok;
 
-    sx127x_spi_force_enable();
+    sx127x_spi_configure();
     *spcr = SPCR;
     *spsr = SPSR;
     *ddrb = DDRB;
@@ -356,7 +363,7 @@ void sx127x_debug_spi_clock_test(void)
 {
     uint8_t ok = 1;
 
-    sx127x_spi_force_enable();
+    sx127x_spi_configure();
     CS_HIGH();
     spi_transfer_bounded(0x55, SX127X_SPI_TIMEOUT, &ok);
 }
