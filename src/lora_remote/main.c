@@ -89,6 +89,13 @@ static void debug_uart_u16(uint16_t value)
     debug_uart_string(buf);
 }
 
+static void debug_uart_hex8(uint8_t value)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    debug_uart_char(hex[(value >> 4) & 0x0F]);
+    debug_uart_char(hex[value & 0x0F]);
+}
+
 static void debug_uart_float(float value, uint8_t precision)
 {
     char buf[16];
