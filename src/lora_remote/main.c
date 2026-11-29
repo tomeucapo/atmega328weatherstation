@@ -302,18 +302,21 @@ int main(void)
             debug_uart_float(d.pressure, 1);
             debug_uart_string_P(PSTR("hPa VIN="));
             debug_uart_u16(battery_mv);
-            debug_uart_string_P(PSTR("mV\r\nTX FIFO... "));
+            debug_uart_string_P(PSTR("mV\r\nTX FIFO... A"));
 #endif
 
             LED_PORT |= (1 << TX_ACTIV_LED_BIT);
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("LED ON, send start\r\n"));
+            debug_uart_string_P(PSTR("B"));
 #endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
+#if LORA_DEBUG_UART
+            debug_uart_string_P(PSTR("C"));
+#endif
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("LED OFF, send returned: "));
+            debug_uart_string_P(PSTR("D send result="));
             debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT\r\n"));
 #else
             (void)tx_ok;
