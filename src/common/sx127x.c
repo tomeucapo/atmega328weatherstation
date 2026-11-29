@@ -46,6 +46,13 @@
 
 static uint8_t sx127x_version;
 static uint8_t sx127x_rf_enabled;
+static uint8_t sx127x_send_error;
+
+#define SX127X_SEND_ERR_NONE       0
+#define SX127X_SEND_ERR_SPI        1
+#define SX127X_SEND_ERR_TXDONE     2
+
+#define SX127X_SPI_TIMEOUT         60000U
 
 // FRF = freq * 2^19 / 32 MHz
 #define SX127X_FRF ((uint32_t)(((uint64_t)SX127X_FREQ_HZ * 524288ULL) / 32000000ULL))
@@ -60,6 +67,48 @@ static uint8_t sx127x_write_reg(uint8_t reg, uint8_t val)
     spi_transfer(val);
     CS_HIGH();
     return val;
+}
+
+static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t val)
+{
+    uint8_t ok = 1;
+
+    CS_LOW();
+    spi_transfer_bounded((uint8_t)(reg | 0x80), SX127X_SPI_TIMEOUT, &ok);
+    if(ok)
+        spi_transfer_bounded(val, SX127X_SPI_TIMEOUT, &ok);
+    CS_HIGH();
+
+    return ok;
+}
+
+static uint8_t sx127x_write_burst_bounded(uint8_t reg,
+                                         const uint8_t *buf,
+                                         uint8_t len)
+{
+    uint8_t ok = 1;
+
+    CS_LOW();
+    spi_transfer_bounded((uint8_t)(reg | 0x80), SX127X_SPI_TIMEOUT, &ok);
+
+    for(uint8_t i = 0; ok && i < len; i++)
+        spi_transfer_bounded(buf[i], SX127X_SPI_TIMEOUT, &ok);
+
+    CS_HIGH();
+    return ok;
+}
+
+static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
+{
+    uint8_t ok = 1;
+
+    CS_LOW();
+    spi_transfer_bounded((uint8_t)(reg & 0x7F), SX127X_SPI_TIMEOUT, &ok);
+    if(ok)
+        *value = spi_transfer_bounded(0x00, SX127X_SPI_TIMEOUT, &ok);
+    CS_HIGH();
+
+    return ok;
 }
 
 static uint8_t sx127x_read_reg(uint8_t reg)
@@ -81,19 +130,6 @@ uint8_t sx127x_read_register(uint8_t reg)
     return sx127x_read_reg(reg);
 }
 
-static void sx127x_write_burst(uint8_t reg, const uint8_t *buf, uint8_t len)
-{
-    CS_LOW();
-    spi_transfer((uint8_t)(reg | 0x80));
-
-    for(uint8_t i = 0; i < len; i++)
-    {
-        spi_transfer(buf[i]);
-    }
-
-    CS_HIGH();
-}
-
 static void sx127x_read_burst(uint8_t reg, uint8_t *buf, uint8_t len)
 {
     CS_LOW();
@@ -110,21 +146,6 @@ static void sx127x_read_burst(uint8_t reg, uint8_t *buf, uint8_t len)
 static void sx127x_standby(void)
 {
     sx127x_write_reg(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_STDBY));
-}
-
-static uint8_t sx127x_wait_irq(uint8_t mask, uint16_t timeout_ms)
-{
-    while(timeout_ms--)
-    {
-        uint8_t flags = sx127x_read_reg(REG_IRQ_FLAGS);
-
-        if(flags & mask)
-            return flags;
-
-        _delay_ms(1);
-    }
-
-    return 0;
 }
 
 void sx127x_reset(void)
@@ -239,26 +260,52 @@ void sx127x_set_rf_enabled(uint8_t enabled)
 
 uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 {
-    uint8_t ok;
+    uint8_t irq_flags = 0;
 
+    sx127x_send_error = SX127X_SEND_ERR_NONE;
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
+    {
+        sx127x_send_error = SX127X_SEND_ERR_SPI;
         return 0;
+    }
 
-    sx127x_standby();
-    sx127x_write_reg(REG_FIFO_ADDR_PTR, 0x00);
-    sx127x_write_reg(REG_PAYLOAD_LENGTH, len);
-    sx127x_write_burst(REG_FIFO, data, len);
+    if(!sx127x_write_reg_bounded(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_STDBY)) ||
+       !sx127x_write_reg_bounded(REG_FIFO_ADDR_PTR, 0x00) ||
+       !sx127x_write_reg_bounded(REG_PAYLOAD_LENGTH, len) ||
+       !sx127x_write_burst_bounded(REG_FIFO, data, len) ||
+       !sx127x_write_reg_bounded(REG_DIO_MAPPING1, 0x40) ||
+       !sx127x_write_reg_bounded(REG_IRQ_FLAGS, 0xFF) ||
+       !sx127x_write_reg_bounded(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX)))
+    {
+        sx127x_send_error = SX127X_SEND_ERR_SPI;
+        return 0;
+    }
 
-    sx127x_write_reg(REG_DIO_MAPPING1, 0x40);   // DIO0 = TxDone
-    sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-    sx127x_write_reg(REG_OP_MODE, (uint8_t)(MODE_LORA | MODE_TX));
+    for(uint16_t timeout = 0; timeout < 3000; timeout++)
+    {
+        if(!sx127x_read_reg_bounded(REG_IRQ_FLAGS, &irq_flags))
+        {
+            sx127x_send_error = SX127X_SEND_ERR_SPI;
+            return 0;
+        }
 
-    ok = (uint8_t)(sx127x_wait_irq(IRQ_TX_DONE, 3000) != 0);
+        if(irq_flags & IRQ_TX_DONE)
+        {
+            sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
+            sx127x_set_rx();
+            return 1;
+        }
 
-    sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-    sx127x_set_rx();
+        _delay_ms(1);
+    }
 
-    return ok;
+    sx127x_send_error = SX127X_SEND_ERR_TXDONE;
+    return 0;
+}
+
+uint8_t sx127x_get_send_error(void)
+{
+    return sx127x_send_error;
 }
 
 uint8_t sx127x_poll_rx(uint8_t *buf, uint8_t *len)

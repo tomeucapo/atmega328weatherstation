@@ -26,3 +26,22 @@ uint8_t spi_transfer(uint8_t data)
 
     return SPDR;
 }
+
+// Transferencia acotada para diagnostico: evita que un SPI deshabilitado
+// deje el firmware bloqueado indefinidamente.
+uint8_t spi_transfer_bounded(uint8_t data, uint16_t timeout, uint8_t *ok)
+{
+    SPDR = data;
+
+    while(!(SPSR & (1 << SPIF)) && timeout)
+        timeout--;
+
+    if(!(SPSR & (1 << SPIF)))
+    {
+        *ok = 0;
+        return 0xFF;
+    }
+
+    *ok = 1;
+    return SPDR;
+}
