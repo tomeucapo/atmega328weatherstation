@@ -20,6 +20,7 @@
 #include "bme280.h"
 #include "prediction.h"
 #include "sx127x.h"
+#include "sx127x_pins.h"
 #include "lora_proto.h"
 #include "serial_commands.h"
 

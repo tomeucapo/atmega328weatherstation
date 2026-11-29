@@ -57,7 +57,7 @@ add_executable(${TARGET}.elf
     ${COMMON}/lora_proto.c
 )
 
-target_include_directories(${TARGET}.elf PRIVATE ${COMMON})
+target_include_directories(${TARGET}.elf PRIVATE ${COMMON} ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_custom_command(
     TARGET ${TARGET}.elf POST_BUILD

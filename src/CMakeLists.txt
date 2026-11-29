@@ -50,7 +50,7 @@ file(GLOB SRC_FILES
 )
 
 add_executable(${TARGET}.elf ${SRC_FILES})
-target_include_directories(${TARGET}.elf PRIVATE common)
+target_include_directories(${TARGET}.elf PRIVATE common weatherstation)
 
 # ==============================
 # Generar archivo HEX

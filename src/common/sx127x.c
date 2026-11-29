@@ -1,6 +1,7 @@
 #include <avr/io.h>
 #include <util/delay.h>
 #include "spi.h"
+#include "sx127x_pins.h"
 #include "sx127x.h"
 
 // Registros SX127x
