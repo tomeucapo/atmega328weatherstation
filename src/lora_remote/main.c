@@ -279,15 +279,19 @@ int main(void)
             debug_uart_float(d.pressure, 1);
             debug_uart_string_P(PSTR("hPa VIN="));
             debug_uart_u16(battery_mv);
-            debug_uart_string_P(PSTR("mV\r\nTX..."));
+            debug_uart_string_P(PSTR("mV\r\nTX FIFO... "));
 #endif
 
             LED_PORT |= (1 << TX_ACTIV_LED_BIT);
+#if LORA_DEBUG_UART
+            debug_uart_string_P(PSTR("LED ON, send start\r\n"));
+#endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
             LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
 #if LORA_DEBUG_UART
-            debug_uart_string_P(tx_ok ? PSTR(" OK\r\n") : PSTR(" TIMEOUT\r\n"));
+            debug_uart_string_P(PSTR("LED OFF, send returned: "));
+            debug_uart_string_P(tx_ok ? PSTR("OK\r\n") : PSTR("TIMEOUT/SPI ERROR\r\n"));
 #else
             (void)tx_ok;
 #endif

@@ -41,6 +41,7 @@ void sx127x_sleep(void);
 // Devuelve 1 si se completo el TxDone.
 uint8_t sx127x_send(const uint8_t *data, uint8_t len);
 
+
 // Saca un paquete si ya llego. Devuelve 1 y actualiza *len.
 uint8_t sx127x_poll_rx(uint8_t *buf, uint8_t *len);
 

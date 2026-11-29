@@ -1,6 +1,10 @@
 #include <avr/io.h>
 #include "spi.h"
 
+#define SPI_TRANSFER_TIMEOUT 60000U
+
+static uint8_t spi_failed;
+
 // ======================================================
 // SPI maestro. Los pines PB3/PB4/PB5 son tambien los del ISP:
 // al programar, el SX127x debe tener CS en alto (pull-up externo
@@ -20,10 +24,24 @@ void spi_init(void)
 
 uint8_t spi_transfer(uint8_t data)
 {
+    uint16_t timeout = SPI_TRANSFER_TIMEOUT;
+
+    spi_failed = 0;
     SPDR = data;
 
-    while(!(SPSR & (1 << SPIF)))
-        ;
+    while(!(SPSR & (1 << SPIF)) && timeout)
+        timeout--;
+
+    if(!timeout)
+    {
+        spi_failed = 1;
+        return 0xFF;
+    }
 
     return SPDR;
+}
+
+uint8_t spi_transfer_failed(void)
+{
+    return spi_failed;
 }
