@@ -196,6 +196,10 @@ int main(void)
     debug_uart_u16(LORA_NODE_ID);
     debug_uart_string_P(PSTR("\r\n"));
 #endif
+    power_spi_enable();
+    power_usart0_enable();
+    power_twi_enable();
+    power_adc_enable();
 
     LED_DDR |= (1 << STATUS_LED_BIT) | (1 << TX_ACTIV_LED_BIT);
     // STATUS se mantiene encendido hasta inicializar correctamente el SX127x.
