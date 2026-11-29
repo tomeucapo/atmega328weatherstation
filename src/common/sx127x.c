@@ -85,7 +85,13 @@ static uint8_t sx127x_write_reg_bounded(uint8_t reg, uint8_t value)
 {
     uint8_t ok = 1;
     CS_LOW();
-    SPCR |= (1 << SPE) | (1 << MSTR);
+    // AVR borra MSTR si SS (PB2) pasa a entrada y lee nivel bajo.
+    // Asegurarlo como salida alta para impedir que el hardware convierta
+    // el SPI en esclavo al cambiar NSS del radio.
+    DDRB |= (1 << DDB2);
+    PORTB |= (1 << PORTB2);
+    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
+    SPSR &= (uint8_t)~(1 << SPI2X);
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
     if(!ok)
@@ -104,8 +110,11 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
                                           uint8_t len)
 {
     uint8_t ok = 1;
-    SPCR |= (1 << SPE) | (1 << MSTR);
     CS_LOW();
+    DDRB |= (1 << DDB2);
+    PORTB |= (1 << PORTB2);
+    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
+    SPSR &= (uint8_t)~(1 << SPI2X);
     (void)spi_transfer_bounded((uint8_t)(reg | 0x80),
                                SX127X_SPI_TIMEOUT, &ok);
     if(!ok)
@@ -122,8 +131,11 @@ static uint8_t sx127x_write_burst_bounded(uint8_t reg,
 static uint8_t sx127x_read_reg_bounded(uint8_t reg, uint8_t *value)
 {
     uint8_t ok = 1;
-    SPCR |= (1 << SPE) | (1 << MSTR);
     CS_LOW();
+    DDRB |= (1 << DDB2);
+    PORTB |= (1 << PORTB2);
+    SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0);
+    SPSR &= (uint8_t)~(1 << SPI2X);
     (void)spi_transfer_bounded((uint8_t)(reg & 0x7F),
                                SX127X_SPI_TIMEOUT, &ok);
     if(!ok)
