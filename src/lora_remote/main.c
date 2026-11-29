@@ -308,7 +308,15 @@ int main(void)
 
             LED_PORT |= (1 << TX_ACTIV_LED_BIT);
 #if LORA_DEBUG_UART
-            debug_uart_string_P(PSTR("B"));
+            debug_uart_string_P(PSTR("B SPCR=0x"));
+            debug_uart_hex8(SPCR);
+            debug_uart_string_P(PSTR(" PRR=0x"));
+            debug_uart_hex8(PRR);
+            debug_uart_string_P(PSTR(" DDRB=0x"));
+            debug_uart_hex8(DDRB);
+            debug_uart_string_P(PSTR(" SPSR=0x"));
+            debug_uart_hex8(SPSR);
+            debug_uart_string_P(PSTR("\r\n"));
 #endif
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
 #if LORA_DEBUG_UART
