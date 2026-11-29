@@ -110,6 +110,13 @@ static int8_t temp_history[TEMP_HISTORY_LEN];
 static uint8_t temp_hist_head = 0;
 static uint8_t view_mode = 0;   // 0 = texto, 1 = grafica
 
+
+void io_init(void)
+{
+    // Salidas locales; PD3/PD4/PD5 quedan para DIO0/RESET/NSS de LoRa.
+    DDRD |= (1<<DDD6) | (1<<DDD7);
+}
+
 // ======================================================
 // TIMER1 INPUT CAPTURE (ANEMOMETRO)
 // ======================================================

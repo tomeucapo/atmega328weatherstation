@@ -44,7 +44,8 @@
 
 #define LED_DDR  DDRB
 #define LED_PORT PORTB
-#define LED_BIT  PB0
+#define STATUS_LED_BIT PB1
+#define TX_ACTIV_LED_BIT PB0
 
 #if LORA_DEBUG_UART
 #define DEBUG_UART_BAUD 9600UL
@@ -103,13 +104,13 @@ ISR(WDT_vect)
 
 static void led_blink(uint8_t n)
 {
-    LED_DDR |= (1 << LED_BIT);
+    LED_DDR |= (1 << STATUS_LED_BIT);
 
     while(n--)
     {
-        LED_PORT |= (1 << LED_BIT);
+        LED_PORT |= (1 << STATUS_LED_BIT);
         _delay_ms(40);
-        LED_PORT &= (uint8_t)~(1 << LED_BIT);
+        LED_PORT &= (uint8_t)~(1 << STATUS_LED_BIT);
         _delay_ms(160);
     }
 }
@@ -192,7 +193,10 @@ int main(void)
     power_timer1_disable();
     power_timer2_disable();
 
-    LED_DDR |= (1 << LED_BIT);
+    LED_DDR |= (1 << STATUS_LED_BIT) | (1 << TX_ACTIV_LED_BIT);
+    // STATUS se mantiene encendido hasta inicializar correctamente el SX127x.
+    LED_PORT |= (1 << STATUS_LED_BIT);
+    LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
     twi_bus_recover();
     _delay_ms(50);
@@ -219,9 +223,11 @@ int main(void)
 #if LORA_DEBUG_UART
         debug_uart_string_P(PSTR("ERROR: SX127x init; retry\r\n"));
 #endif
-        led_blink(3);
+        // Indica fallo de radio de forma continua mientras se reintenta.
+        LED_PORT |= (1 << STATUS_LED_BIT);
         _delay_ms(500);
     }
+    LED_PORT &= (uint8_t)~(1 << STATUS_LED_BIT);
 #if LORA_DEBUG_UART
     debug_uart_string_P(PSTR("SX127x OK\r\n"));
 #endif
@@ -276,9 +282,9 @@ int main(void)
             debug_uart_string_P(PSTR("mV\r\nTX..."));
 #endif
 
-            LED_PORT |= (1 << LED_BIT);
+            LED_PORT |= (1 << TX_ACTIV_LED_BIT);
             tx_ok = sx127x_send((const uint8_t *)&frame, sizeof(frame));
-            LED_PORT &= (uint8_t)~(1 << LED_BIT);
+            LED_PORT &= (uint8_t)~(1 << TX_ACTIV_LED_BIT);
 
 #if LORA_DEBUG_UART
             debug_uart_string_P(tx_ok ? PSTR(" OK\r\n") : PSTR(" TIMEOUT\r\n"));
