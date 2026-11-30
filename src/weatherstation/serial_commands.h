@@ -5,6 +5,7 @@
 
 typedef struct {
     volatile uint32_t *rain_count;
+    float *rain_rate_mm_h;
     float *wind_speed;
     float *current_temp;
     float *bme_temp;

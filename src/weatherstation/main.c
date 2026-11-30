@@ -102,6 +102,60 @@ static int8_t preferred_ext_node(void)
 
 volatile uint32_t rain_count = 0;
 volatile uint32_t rain_last_pulse = 0;
+static uint32_t rain_rate_last_tick = 0;
+static uint32_t rain_rate_last_count = 0;
+static float rain_rate_mm_h = 0.0f;
+static uint8_t rain_rate_initialized = 0;
+static void update_rain_rate(void);
+
+static uint32_t rain_rate_get_count(void)
+{
+    uint32_t count;
+    uint8_t saved_sreg = SREG;
+
+    cli();
+    count = rain_count;
+    SREG = saved_sreg;
+    return count;
+}
+
+static void update_rain_rate(void)
+{
+    uint32_t count;
+    uint32_t now;
+    uint32_t elapsed_ms;
+
+    // Copiar el contador de pulsos de forma atomica: se actualiza en la ISR.
+    count = rain_rate_get_count();
+
+    now = sched_get_tick();
+    if(!rain_rate_initialized)
+    {
+        rain_rate_last_count = count;
+        rain_rate_last_tick = now;
+        rain_rate_initialized = 1;
+        return;
+    }
+
+    elapsed_ms = now - rain_rate_last_tick;
+    // Actualizar cada segundo evita amplificar el error de cuantizacion
+    // cuando la pantalla se refresca con mucha frecuencia.
+    if(elapsed_ms >= 1000)
+    {
+        uint32_t tips = count - rain_rate_last_count;
+        if(tips > 0)
+        {
+            rain_rate_mm_h = tips * RAIN_MM_PER_TIP * 3600000.0f /
+                             elapsed_ms;
+        }
+        else
+        {
+            rain_rate_mm_h = 0.0f;
+        }
+        rain_rate_last_count = count;
+        rain_rate_last_tick = now;
+    }
+}
 
 // ======================================================
 // VISTA OLED Y HISTORIAL DE TEMPERATURA
@@ -258,16 +312,10 @@ void calculate_anemo_velocity()
 static void serial_lora_init(const char *command)
 {
     uint8_t version = 0;
-    uint8_t detailed = (command[10] == ' ' &&
-                        command[11] == 'D' &&
-                        command[12] == 'E' &&
-                        command[13] == 'T' &&
-                        command[14] == 'A' &&
-                        command[15] == 'I' &&
-                        command[16] == 'L');
+    uint8_t detailed = strstr(command, "DETAIL") != NULL;
     static const char hex[] = "0123456789ABCDEF";
 
-    if(strcmp(command, "@LORA_PROBE") == 0)
+    if(strstr(command, "PROBE") != NULL)
     {
         version = sx127x_probe_version();
         lora_present = (version == 0x12);
@@ -481,7 +529,8 @@ void update_oled_graph(void)
 
 static void update_oled_remote(void)
 {
-    char line[24];
+    char label[16];
+    char value[16];
     lora_remote_data_t *node = &ext_nodes[0];
 
     ssd1306_clear();
@@ -494,41 +543,44 @@ static void update_oled_remote(void)
         return;
     }
 
-    strcpy_P(line, PSTR("TEMP "));
-    dtostrf(node->temp, 4, 1, line + strlen(line));
-    strcat_P(line, PSTR(" C"));
-    ssd1306_draw_string_centered(1, line);
+    // Dejar la pagina 1 vacia bajo el titulo. Labels y valores separados.
+    strcpy_P(label, PSTR("TEMP"));
+    dtostrf(node->temp, 5, 1, value);
+    strcat_P(value, PSTR(" C"));
+    ssd1306_draw_string(2, 0, label);
+    ssd1306_draw_string(2, 76, value);
 
-    strcpy_P(line, PSTR("HUM "));
-    dtostrf(node->hum, 4, 1, line + strlen(line));
-    strcat_P(line, PSTR(" %RH"));
-    ssd1306_draw_string_centered(2, line);
+    strcpy_P(label, PSTR("HUM"));
+    dtostrf(node->hum, 5, 1, value);
+    strcat_P(value, PSTR(" %"));
+    ssd1306_draw_string(3, 0, label);
+    ssd1306_draw_string(3, 76, value);
 
-    strcpy_P(line, PSTR("PRES "));
-    dtostrf(node->press, 6, 1, line + strlen(line));
-    strcat_P(line, PSTR(" hPa"));
-    ssd1306_draw_string_centered(3, line);
+    strcpy_P(label, PSTR("PRES"));
+    dtostrf(node->press, 6, 1, value);
+    strcat_P(value, PSTR(" hPa"));
+    ssd1306_draw_string(4, 0, label);
+    ssd1306_draw_string(4, 64, value);
 
     if(node->battery_mv)
     {
-        strcpy_P(line, PSTR("BATT "));
-        ultoa(node->battery_mv, line + strlen(line), 10);
-        strcat_P(line, PSTR(" mV"));
-        ssd1306_draw_string_centered(4, line);
+        strcpy_P(label, PSTR("BATT"));
+        ultoa(node->battery_mv, value, 10);
+        strcat_P(value, PSTR(" mV"));
+        ssd1306_draw_string(5, 0, label);
+        ssd1306_draw_string(5, 76, value);
     }
     else
     {
-        ssd1306_draw_string_centered_P(4, PSTR("BATT --"));
+        ssd1306_draw_string(5, 0, PSTR("BATT"));
+        ssd1306_draw_string(5, 76, PSTR("--"));
     }
 
-    strcpy_P(line, PSTR("SEQ "));
-    ultoa(node->seq, line + strlen(line), 10);
-    ssd1306_draw_string_centered(5, line);
-
-    strcpy_P(line, PSTR("EDAD "));
-    ultoa((sched_get_tick() - node->last) / 1000, line + strlen(line), 10);
-    strcat_P(line, PSTR(" s"));
-    ssd1306_draw_string_centered(6, line);
+    strcpy_P(label, PSTR("EDAD"));
+    ultoa((sched_get_tick() - node->last) / 1000, value, 10);
+    strcat_P(value, PSTR(" s"));
+    ssd1306_draw_string(6, 0, label);
+    ssd1306_draw_string(6, 76, value);
 
     ssd1306_update();
 }
@@ -567,30 +619,27 @@ void update_oled(void)
     }
 
     char line[24] = {0};
-    float rain_mm;
+    float rain_mm_h;
 
     ssd1306_clear();
 
-    ssd1306_draw_string_centered_P(0, PSTR("ANEMOMETRO"));
+    ssd1306_draw_string_centered_P(0, PSTR("WIND SPEED"));
 
     dtostrf(velocidad, 5, 1, line);
     strcat_P(line, PSTR(" km/h"));
     ssd1306_draw_string_centered(1, line);
 
-    ssd1306_draw_string_centered_P(2, PSTR("LLUVIA"));
+    ssd1306_draw_string_centered_P(2, PSTR("RAIN RATE"));
 
-    // rain_count es uint32 modificado en la ISR: lectura atomica
-    cli();
-    rain_mm = rain_count * RAIN_MM_PER_TIP;
-    sei();
+    rain_mm_h = rain_rate_mm_h;
 
-    dtostrf(rain_mm, 4, 2, line);
-    strcat_P(line, PSTR(" mm"));
+    dtostrf(rain_mm_h, 4, 2, line);
+    strcat_P(line, PSTR(" mm/h"));
     ssd1306_draw_string_centered(3, line);
 
-    draw_oled_temp_line(4, PSTR("EXT DS18B20: "), current_temp,
+    draw_oled_temp_line(4, PSTR("OUT TEMP: "), current_temp,
                         current_temp != DS18B20_ERROR_TEMP);
-    draw_oled_temp_line(5, PSTR("INT BME280: "), bme_temp,
+    draw_oled_temp_line(5, PSTR("IN TEMP: "), bme_temp,
                         bme_present && bme_data_valid);
 
     print_time(sched_get_tick() / 1000);
@@ -606,6 +655,13 @@ void update_oled(void)
 static void task_anemo(void)
 {
     calculate_anemo_velocity();
+}
+
+// Calcula la intensidad de lluvia independientemente de la pantalla
+// y de las lecturas lentas de los sensores.
+static void task_rain_rate(void)
+{
+    update_rain_rate();
 }
 
 // Sensores: la lectura del DS18B20 bloquea ~100 ms; se evita
@@ -892,6 +948,7 @@ static void print_ext_status(uint8_t index, uint8_t numbered)
 // refresco de la pantalla.
 sched_task_t task_list[] = {
     { task_anemo,    50,      0 },
+    { task_rain_rate, 250,    0 },
     { task_button,   50,      0 },
     { task_mcp_led, 100,      0 },
     { task_serial,    5,      0 },
@@ -925,6 +982,7 @@ int main(void)
     static serial_command_context_t serial_context;
 
     serial_context.rain_count = &rain_count;
+    serial_context.rain_rate_mm_h = &rain_rate_mm_h;
     serial_context.wind_speed = &velocidad;
     serial_context.current_temp = &current_temp;
     serial_context.bme_temp = &bme_temp;
