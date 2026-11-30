@@ -29,9 +29,9 @@
 #define TX_PERIOD_S 60
 #define WDT_PERIOD_S 8
 
-// Divisor externo para medir VIN en PC0/ADC0: 470k desde VIN a ADC0,
-// 330k desde ADC0 a GND y 100 nF entre ADC0 y GND.
-#define VIN_DIVIDER_TOP_KOHM 470UL
+// Valores del divisor del esquema. No conectar a PC0 con VIN=4 V:
+// el nodo ADC superaria AVCC; hay que redimensionar antes de habilitarlo.
+#define VIN_DIVIDER_TOP_KOHM 10UL
 #define VIN_DIVIDER_BOTTOM_KOHM 330UL
 #define ADC_REFERENCE_MV 3300UL
 

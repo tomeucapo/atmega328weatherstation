@@ -109,7 +109,7 @@ volatile uint32_t rain_last_pulse = 0;
 
 static int8_t temp_history[TEMP_HISTORY_LEN];
 static uint8_t temp_hist_head = 0;
-static uint8_t view_mode = 0;   // 0 = texto, 1 = grafica
+static uint8_t view_mode = 0;   // 0 = principal, 1 = nodo remoto 1, 2 = grafica
 
 
 void io_init(void)
@@ -178,13 +178,18 @@ void timer0_init(void)
 ISR(TIMER0_COMPA_vect)
 {
     static uint16_t blink_counter = 0;
+    static uint8_t led6_state = 0;
 
     sched_tick();
 
     if(++blink_counter >= 500)
     {
-        PORTD ^= (1<<PORTD6);
-        mcp_led_state ^= 1;
+        led6_state ^= 1;
+        if(led6_state)
+            PORTD |= (1 << PORTD6);
+        else
+            PORTD &= (uint8_t)~(1 << PORTD6);
+        mcp_led_state = led6_state;
         blink_counter = 0;
     }
 }
@@ -474,6 +479,60 @@ void update_oled_graph(void)
     ssd1306_update();
 }
 
+static void update_oled_remote(void)
+{
+    char line[24];
+    lora_remote_data_t *node = &ext_nodes[0];
+
+    ssd1306_clear();
+    ssd1306_draw_string_centered_P(0, PSTR("NODO REMOTO 1"));
+
+    if(!node->ok)
+    {
+        ssd1306_draw_string_centered_P(3, PSTR("SIN ENLACE"));
+        ssd1306_update();
+        return;
+    }
+
+    strcpy_P(line, PSTR("TEMP "));
+    dtostrf(node->temp, 4, 1, line + strlen(line));
+    strcat_P(line, PSTR(" C"));
+    ssd1306_draw_string_centered(1, line);
+
+    strcpy_P(line, PSTR("HUM "));
+    dtostrf(node->hum, 4, 1, line + strlen(line));
+    strcat_P(line, PSTR(" %RH"));
+    ssd1306_draw_string_centered(2, line);
+
+    strcpy_P(line, PSTR("PRES "));
+    dtostrf(node->press, 6, 1, line + strlen(line));
+    strcat_P(line, PSTR(" hPa"));
+    ssd1306_draw_string_centered(3, line);
+
+    if(node->battery_mv)
+    {
+        strcpy_P(line, PSTR("BATT "));
+        ultoa(node->battery_mv, line + strlen(line), 10);
+        strcat_P(line, PSTR(" mV"));
+        ssd1306_draw_string_centered(4, line);
+    }
+    else
+    {
+        ssd1306_draw_string_centered_P(4, PSTR("BATT --"));
+    }
+
+    strcpy_P(line, PSTR("SEQ "));
+    ultoa(node->seq, line + strlen(line), 10);
+    ssd1306_draw_string_centered(5, line);
+
+    strcpy_P(line, PSTR("EDAD "));
+    ultoa((sched_get_tick() - node->last) / 1000, line + strlen(line), 10);
+    strcat_P(line, PSTR(" s"));
+    ssd1306_draw_string_centered(6, line);
+
+    ssd1306_update();
+}
+
 static void draw_oled_temp_line(uint8_t page, const char *label,
                                 float temp, uint8_t valid)
 {
@@ -496,7 +555,12 @@ static void draw_oled_temp_line(uint8_t page, const char *label,
 
 void update_oled(void)
 {
-    if(view_mode)
+    if(view_mode == 1)
+    {
+        update_oled_remote();
+        return;
+    }
+    if(view_mode == 2)
     {
         update_oled_graph();
         return;
@@ -683,7 +747,7 @@ static void task_button(void)
         counter = 0;
 
         if(stable == 0)
-            view_mode ^= 1;
+            view_mode = (uint8_t)((view_mode + 1) % 3);
     }
 }
 

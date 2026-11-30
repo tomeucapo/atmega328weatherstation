@@ -151,11 +151,14 @@ static void handle_command(const char *command)
     }
     else if(strcmp(command, "@VIEW") == 0)
     {
-        *command_context->view_mode ^= 1;
-        if(*command_context->view_mode)
-            uart_tx_string_P(PSTR("VIEW=GRAPH\r\n"));
-        else
+        *command_context->view_mode =
+            (uint8_t)((*command_context->view_mode + 1) % 3);
+        if(*command_context->view_mode == 0)
             uart_tx_string_P(PSTR("VIEW=TEXT\r\n"));
+        else if(*command_context->view_mode == 1)
+            uart_tx_string_P(PSTR("VIEW=EXT1\r\n"));
+        else
+            uart_tx_string_P(PSTR("VIEW=GRAPH\r\n"));
     }
     else if(strcmp(command, "@GET_BME") == 0)
     {
