@@ -379,8 +379,13 @@ void task_serial(void)
 
         if(c == '\r' || c == '\n')
         {
+            uart_tx_string_P(PSTR("\r\n"));
+
             if(rx_index == 0)
+            {
+                uart_tx_string_P(PSTR("> "));
                 continue;
+            }
 
             rx_buffer[rx_index] = 0;
             rx_index = 0;
@@ -389,7 +394,13 @@ void task_serial(void)
         }
         else if(rx_index < sizeof(rx_buffer) - 1)
         {
+            uart_tx_char(c);
             rx_buffer[rx_index++] = c;
+        }
+        else
+        {
+            // Eco del carácter aunque el comando exceda el buffer.
+            uart_tx_char(c);
         }
     }
 }
