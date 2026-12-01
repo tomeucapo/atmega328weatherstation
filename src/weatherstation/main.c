@@ -565,8 +565,8 @@ static void update_oled_remote(void)
     if(node->battery_mv)
     {
         strcpy_P(label, PSTR("BATT"));
-        ultoa(node->battery_mv, value, 10);
-        strcat_P(value, PSTR(" mV"));
+        dtostrf(node->battery_mv / 1000.0f, 4, 2, value);
+        strcat_P(value, PSTR(" V"));
         ssd1306_draw_string(5, 0, label);
         ssd1306_draw_string(5, 76, value);
     }
@@ -924,9 +924,9 @@ static void print_ext_status(uint8_t index, uint8_t numbered)
     uart_tx_string_P(PSTR("_BATTERY="));
     if(node->battery_mv)
     {
-        ultoa(node->battery_mv, buffer, 10);
+        dtostrf(node->battery_mv / 1000.0f, 4, 2, buffer);
         uart_tx_string(buffer);
-        uart_tx_string_P(PSTR(" mV\r\nEXT"));
+        uart_tx_string_P(PSTR(" V\r\nEXT"));
     }
     else
     {
