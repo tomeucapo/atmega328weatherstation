@@ -29,10 +29,10 @@
 #define TX_PERIOD_S 60
 #define WDT_PERIOD_S 8
 
-// Valores del divisor del esquema. No conectar a PC0 con VIN=4 V:
-// el nodo ADC superaria AVCC; hay que redimensionar antes de habilitarlo.
-#define VIN_DIVIDER_TOP_KOHM 10UL
-#define VIN_DIVIDER_BOTTOM_KOHM 330UL
+// Divisor de VIN: 330 kOhm desde VIN a PC0 y 10 kOhm desde PC0 a GND.
+// Con VIN=6 V, PC0 queda en unos 0.18 V (seguro para AVCC=3.3 V).
+#define VIN_DIVIDER_TOP_KOHM 330UL
+#define VIN_DIVIDER_BOTTOM_KOHM 10UL
 #define ADC_REFERENCE_MV 3300UL
 
 #ifndef LORA_NODE_ID
@@ -177,7 +177,7 @@ static uint16_t read_battery_mv(void)
 
     // VIN = ADC * Vref * (Rtop + Rbottom) / (1023 * Rbottom).
     scale_numerator = ADC_REFERENCE_MV *
-                      (VIN_DIVIDER_TOP_KOHM + VIN_DIVIDER_BOTTOM_KOHM);
+                      (uint32_t)(VIN_DIVIDER_TOP_KOHM + VIN_DIVIDER_BOTTOM_KOHM);
     scale_denominator = 1023UL * VIN_DIVIDER_BOTTOM_KOHM;
 
     return (uint16_t)(((uint32_t)adc * scale_numerator +

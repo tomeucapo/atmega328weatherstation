@@ -44,7 +44,7 @@ The master MCU operates at 8 MHz. The RFM95W/Ra-02 LoRa module is a **3.3 V devi
 
 The remote uses an ATmega328P at 3.3 V / 8 MHz, a BME280 and an SX127x radio. It transmits approximately every 64 seconds and sleeps between transmissions. Build node 1 by default; node 2 starts with a 32-second offset to reduce collisions. The master marks a node offline after 180 seconds without a packet.
 
-For remote battery measurement, the board has a divider VIN—10 kΩ—PC0/ADC0—330 kΩ—GND and 100 nF from PC0 to GND. With 4 V VIN, PC0 is about 3.88 V, above the ATmega328P's 3.3 V AVCC; do not connect this divider to PC0 as drawn. Redesign the divider so PC0 stays below AVCC at maximum VIN, then update the firmware's resistor constants. Calibrate the ADC reference for best accuracy.
+For remote battery measurement, use a divider VIN—330 kΩ—PC0/ADC0—10 kΩ—GND and 100 nF from PC0 to GND. This keeps PC0 below AVCC for VIN up to 6 V. The firmware resistor constants must match this wiring. Calibrate the ADC reference for best accuracy.
 
 ## Build
 

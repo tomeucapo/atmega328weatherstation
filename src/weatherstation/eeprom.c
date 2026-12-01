@@ -11,7 +11,7 @@
 // El control byte es 1010 A2 A1 A0 R/W: con A2=VCC, A1=A0=GND
 // responde en 0x54 (0x50 + bit A2 = 4). La direccion de palabra
 // es de 2 bytes (A12..A0, los bits altos no importan) y la pagina
-// de escritura de 32 B.
+// de escritura es de 32 B.
 //
 // Mapa:
 //   pagina 0 (64 B)  cabecera, 8 copias de 8 B (wear-leveling)
@@ -80,42 +80,59 @@ static void eeprom_write(uint16_t addr, const uint8_t *buf, uint8_t len)
 {
     uint8_t slave = eeprom_slave(addr);
 
-    twi_start();
-    twi_write_byte((uint8_t)((slave << 1) | 0));
-    twi_write_byte((uint8_t)((addr >> 8) & 0x7F));
-    twi_write_byte((uint8_t)(addr & 0xFF));
+    // No atravesar una pagina de 32 bytes en una sola escritura.
+    while(len)
+    {
+        uint8_t page_remaining = (uint8_t)(32 - (addr & 0x1F));
+        uint8_t chunk = len < page_remaining ? len : page_remaining;
 
-    for(uint8_t i = 0; i < len; i++)
-        twi_write_byte(buf[i]);
+        twi_start();
+        twi_write_byte((uint8_t)((slave << 1) | 0));
+        twi_write_byte((uint8_t)((addr >> 8) & 0x7F));
+        twi_write_byte((uint8_t)(addr & 0xFF));
 
-    twi_stop();
+        for(uint8_t i = 0; i < chunk; i++)
+            twi_write_byte(buf[i]);
 
-    eeprom_wait_ready((uint8_t)((slave << 1) | 0));
+        twi_stop();
+        eeprom_wait_ready((uint8_t)((slave << 1) | 0));
+
+        addr = (uint16_t)(addr + chunk);
+        buf += chunk;
+        len = (uint8_t)(len - chunk);
+        slave = eeprom_slave(addr);
+    }
 }
 
 static void eeprom_read(uint16_t addr, uint8_t *buf, uint16_t len)
 {
-    uint8_t slave = eeprom_slave(addr);
-
-    twi_start();
-    twi_write_byte((uint8_t)((slave << 1) | 0));
-    twi_write_byte((uint8_t)((addr >> 8) & 0x7F));
-    twi_write_byte((uint8_t)(addr & 0xFF));
-
-    twi_restart();
-    twi_write_byte((uint8_t)((slave << 1) | 1));
-
-    while(len--)
+    while(len)
     {
-        if(len)
-            twi_read_ack(buf);
-        else
-            twi_read_nack(buf);
+        uint8_t slave = eeprom_slave(addr);
+        uint16_t chunk = len;
 
-        buf++;
+        twi_start();
+        twi_write_byte((uint8_t)((slave << 1) | 0));
+        twi_write_byte((uint8_t)((addr >> 8) & 0x7F));
+        twi_write_byte((uint8_t)(addr & 0xFF));
+
+        twi_restart();
+        twi_write_byte((uint8_t)((slave << 1) | 1));
+
+        while(chunk--)
+        {
+            if(chunk)
+                twi_read_ack(buf);
+            else
+                twi_read_nack(buf);
+
+            buf++;
+            len--;
+            addr++;
+        }
+
+        twi_stop();
     }
-
-    twi_stop();
 }
 
 // Relee lo escrito y lo compara: detecta chips sin escribir en

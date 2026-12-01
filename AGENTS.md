@@ -54,7 +54,7 @@ Outputs `firmware.elf` / `firmware.hex` and `firmware_remote.elf` / `firmware_re
 - `src/weatherstation/eeprom.c` / `.h` — 24LC64 at `0x54`; 24 B record v2: uptime, wind×10, temp×10, rain tips, hum×10, press×10, reserved; magic `0x5A16`.
 - `src/weatherstation/spi.c`, `sx127x.c`, `lora_proto.c` — hardware SPI and minimal SX1276/78 (RFM95W) LoRa driver + CRC protocol.
 - `src/lora_remote/main.c` — remote node: BME280 + SX127x, transmits every ~64 s (watchdog power-down sleep between frames).
-- Remote battery measurement uses PC0/ADC0 and AVCC reference. The schematic divider VIN--10 kΩ--PC0--330 kΩ--GND with 100 nF at PC0 exceeds 3.3 V at PC0 for VIN=4 V; do not connect it to the ADC as drawn. Redesign it for maximum VIN and update firmware resistor constants; calibrate AVCC if accuracy matters.
+- Remote battery measurement uses PC0/ADC0 and AVCC reference. Use VIN--330 kΩ--PC0--10 kΩ--GND with 100 nF at PC0; this keeps PC0 below AVCC for VIN up to 6 V. Firmware resistor constants must match the wiring; calibrate AVCC if accuracy matters.
 - I2C bus (PC4/PC5, 100 kHz): MCP23017 `0x20`, SSD1306 `0x3C`, EEPROM `0x54`, BME280 `0x76`.
 - Master pins: PB0 anemometer (ICP1), PB1 rain (PCINT1, NC, 100 ms debounce), PB2 DS18B20 (4.7 kΩ pull-up), PB3/PB4/PB5 SPI (MOSI/MISO/SCK), PC4/PC5 I2C, PD0/PD1 UART, PD2 SX127x CS, PD3 SX127x RESET, PD6 LED.
 - LoRa: RFM95W 868 MHz (UE) or Ra-02 433 MHz (`SX127X_FREQ_HZ`), SF9/BW125/CR4-5/CRC, sync word `0x12`, ~14 dBm. Module is **3.3 V**: the 5 V master needs level shifting and a 3.3 V regulator; keep CS pulled up so ISP programming does not disturb the bus. Remote runs at 3.3 V / 8 MHz (set fuses accordingly).

@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // ======================================================
-// EEPROM I2C 24AA515 (512 kbit / 64 KB) con buffer circular
+// EEPROM I2C 24LC64 (64 kbit / 8 KB) con buffer circular
 // de lecturas periodicas. Comparte el bus TWI con el
 // MCP23017 (0x20), SSD1306 (0x3C), BME280 (0x76).
 // ======================================================

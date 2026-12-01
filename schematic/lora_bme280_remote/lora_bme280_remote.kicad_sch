@@ -2739,6 +2739,304 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Transistor_FET:AO3401A"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AO3401A"
+				(at 5.08 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+				(at 5.08 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "P-Channel MOSFET"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "AO3401A_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "AO3401A_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:+3.3V"
 			(power)
 			(pin_numbers
@@ -3128,12 +3426,6 @@
 		(uuid "0fa87447-4252-48d5-8e00-9b68e9445f54")
 	)
 	(junction
-		(at 57.15 241.3)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1eba93a2-b4a3-40f3-89a2-c5a99d82e552")
-	)
-	(junction
 		(at 153.67 243.84)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3150,6 +3442,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "301f7f02-1fdd-4114-b10d-6f982a1da033")
+	)
+	(junction
+		(at 57.15 241.3)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4e109ee3-7665-4b27-b6a6-038264d55167")
 	)
 	(junction
 		(at 162.56 99.06)
@@ -3170,10 +3468,10 @@
 		(uuid "967a70fc-75a6-48cf-843d-05cb8a1af2eb")
 	)
 	(junction
-		(at 45.72 241.3)
+		(at 29.21 241.3)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "b355108b-8e4a-45ab-a753-71e073c3ca21")
+		(uuid "d37bfa49-e56e-4365-bc1a-ac385f204263")
 	)
 	(junction
 		(at 132.08 120.65)
@@ -3274,6 +3572,16 @@
 			(type default)
 		)
 		(uuid "02156e74-1b4c-4549-8263-b3a641695b59")
+	)
+	(wire
+		(pts
+			(xy 50.8 241.3) (xy 57.15 241.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "035fc8a0-804d-4f76-a1ee-b86ee73c57e3")
 	)
 	(wire
 		(pts
@@ -3384,6 +3692,16 @@
 			(type default)
 		)
 		(uuid "2a0f1312-b118-43ee-8668-658149609f2c")
+	)
+	(wire
+		(pts
+			(xy 29.21 241.3) (xy 40.64 241.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32a50656-65ac-4ac0-b36e-3666e241163a")
 	)
 	(wire
 		(pts
@@ -3767,7 +4085,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 243.84) (xy 49.53 243.84)
+			(xy 29.21 243.84) (xy 33.02 243.84)
 		)
 		(stroke
 			(width 0)
@@ -3917,6 +4235,16 @@
 	)
 	(wire
 		(pts
+			(xy 45.72 250.19) (xy 45.72 248.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b57b4ad4-c182-4988-9549-735ef0477e51")
+	)
+	(wire
+		(pts
 			(xy 273.05 92.71) (xy 276.86 92.71)
 		)
 		(stroke
@@ -3987,7 +4315,7 @@
 	)
 	(wire
 		(pts
-			(xy 45.72 236.22) (xy 45.72 241.3)
+			(xy 29.21 236.22) (xy 29.21 241.3)
 		)
 		(stroke
 			(width 0)
@@ -4014,16 +4342,6 @@
 			(type default)
 		)
 		(uuid "c85ee6c7-156b-44e8-9fef-7097066d6f55")
-	)
-	(wire
-		(pts
-			(xy 45.72 241.3) (xy 57.15 241.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c8b9036a-09ae-46bd-a8ee-2948d1a1ee65")
 	)
 	(wire
 		(pts
@@ -4416,7 +4734,7 @@
 		(uuid "3582079f-d6ce-4b56-9911-47b1e0ab3d06")
 	)
 	(label "VIN"
-		(at 48.26 241.3 0)
+		(at 31.75 241.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4645,7 +4963,7 @@
 		)
 		(uuid "dc48f328-3fff-4e92-888d-05955d621b1f")
 	)
-	(label "VIN"
+	(label "VIN_PROT"
 		(at 153.67 231.14 0)
 		(effects
 			(font
@@ -4684,6 +5002,16 @@
 			(justify left bottom)
 		)
 		(uuid "f8edfc12-d052-4f4e-bd28-c18c5a2bc32d")
+	)
+	(label "VIN_PROT"
+		(at 54.61 241.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fb90024d-573e-49b4-8bf5-be1ccbc7d362")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5997,6 +6325,68 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 45.72 250.19 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4bc036bd-a0d5-4d20-a8ed-9a31e75c5d02")
+		(property "Reference" "#PWR035"
+			(at 45.72 253.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 45.72 254.254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 250.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 250.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 45.72 250.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "29050866-3370-4b91-b4b2-bebde06b1543")
+		)
+		(instances
+			(project "lora_bme280_remote"
+				(path "/1d7ecd79-e320-491c-8d2c-d54d941e4b0d"
+					(reference "#PWR035")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 146.05 120.65 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6686,7 +7076,7 @@
 	(symbol
 		(lib_name "PWR_FLAG_1")
 		(lib_id "power:PWR_FLAG")
-		(at 45.72 236.22 0)
+		(at 29.21 236.22 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6695,7 +7085,7 @@
 		(fields_autoplaced yes)
 		(uuid "647b9016-5326-4878-9e26-f70205f6f941")
 		(property "Reference" "#FLG01"
-			(at 45.72 234.315 0)
+			(at 29.21 234.315 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6704,7 +7094,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 45.72 231.14 0)
+			(at 29.21 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6712,7 +7102,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 236.22 0)
+			(at 29.21 236.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6721,7 +7111,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 45.72 236.22 0)
+			(at 29.21 236.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6730,7 +7120,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 45.72 236.22 0)
+			(at 29.21 236.22 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8404,7 +8794,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x02_Pin")
-		(at 40.64 241.3 0)
+		(at 24.13 241.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8412,7 +8802,7 @@
 		(dnp no)
 		(uuid "b2849ada-e7f5-407e-8fec-0cbf61f7956f")
 		(property "Reference" "J1"
-			(at 39.342 242.346 0)
+			(at 22.832 242.346 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8420,7 +8810,7 @@
 			)
 		)
 		(property "Value" "PWR 3.7-6V"
-			(at 37.338 242.062 90)
+			(at 20.828 242.062 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8428,7 +8818,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_EH_B2B-EH-A_1x02_P2.50mm_Vertical"
-			(at 40.64 241.3 0)
+			(at 24.13 241.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8437,7 +8827,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 40.64 241.3 0)
+			(at 24.13 241.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8446,7 +8836,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 40.64 241.3 0)
+			(at 24.13 241.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9333,8 +9723,82 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:AO3401A")
+		(at 45.72 243.84 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e22d6046-1af5-4260-96bb-a0a3ab3c7b1a")
+		(property "Reference" "Q1"
+			(at 45.72 234.95 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 45.72 237.49 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 47.625 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+			(at 49.53 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+			(at 45.72 243.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "e637c869-e832-4346-a960-cf96c8308325")
+		)
+		(pin "3"
+			(uuid "1278f1c4-e634-47cd-9ecd-75aa9be969f6")
+		)
+		(pin "1"
+			(uuid "044a9569-c38a-46ee-b0e8-b6c8903d20d9")
+		)
+		(instances
+			(project ""
+				(path "/1d7ecd79-e320-491c-8d2c-d54d941e4b0d"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
-		(at 49.53 243.84 0)
+		(at 33.02 243.84 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9342,7 +9806,7 @@
 		(dnp no)
 		(uuid "e41ac9eb-8501-4fc5-9945-8d378bd73825")
 		(property "Reference" "#PWR13"
-			(at 49.53 246.84 0)
+			(at 33.02 246.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9351,7 +9815,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 50.038 247.65 0)
+			(at 33.528 247.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9359,7 +9823,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 49.53 243.84 0)
+			(at 33.02 243.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9367,7 +9831,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 49.53 243.84 0)
+			(at 33.02 243.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9375,7 +9839,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 49.53 243.84 0)
+			(at 33.02 243.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
