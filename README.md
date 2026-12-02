@@ -10,6 +10,13 @@ The original trainer board includes an optocoupled input for pulse sensors, incl
 
 [PCB project page](https://www.pcbway.com/project/shareproject/Anemometer_with_ATMega128P_fbefd825.html) · [Master schematic (PDF)](schematic/anemometre.pdf) · [IOExtension schematic (PDF)](schematic/IOExtension/IOExtension/IOExtension.pdf) · [Local LoRa/BME280 schematic (PDF)](schematic/lora_bme280_local/lora_bme280_local/lora_bme280_local.pdf)
 
+<p align="center">
+  Thanks to<br>
+  <a href="https://www.pcbway.com/project/shareproject/Anemometer_with_ATMega128P_fbefd825.html">
+    <img src="https://pcbwayfile.s3.us-west-2.amazonaws.com/web/250220/PCBWayBadgeContestLOGOdownload.svg" alt="PCBWay — view the PCB project" width="240">
+  </a>
+</p>
+
 ## Features
 
 - Wind speed from an anemometer and rainfall counting.
