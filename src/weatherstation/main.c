@@ -15,7 +15,7 @@
 #include "ssd1306.h"
 #include "scheduler.h"
 #include "uart.h"
-#include "eeprom.h"
+#include "datalogger.h"
 #include "twi.h"
 #include "bme280.h"
 #include "prediction.h"
@@ -744,6 +744,7 @@ static void task_log(void)
     float hlog = 0.0f;
     float plog = 0.0f;
     int8_t remote = preferred_ext_node();
+    datalogger_record_t record;
 
     // Humedad/presion exterior del primer nodo LoRa disponible; si no hay enlace,
     // se usan las del BME280 interior como respaldo.
@@ -769,8 +770,18 @@ static void task_log(void)
     rain = rain_count;
     sei();
 
-    eeprom_log_ext(sched_get_tick() / 1000, velocidad, tlog, hlog, plog, rain);
-    pred_add_sample(tlog, hlog, plog, velocidad, rain * RAIN_MM_PER_TIP);
+    datalogger_write(sched_get_tick() / 1000,
+                     velocidad,
+                     tlog,
+                     hlog,
+                     plog,
+                     rain,
+                     &record);
+    pred_add_sample(record.temp_x10 / 10.0f,
+                    record.hum_x10 / 10.0f,
+                    record.press_x10 / 10.0f,
+                    record.wind_x10 / 10.0f,
+                    rain * RAIN_MM_PER_TIP);
 }
 
 // OLED: envio del framebuffer por I2C; se omite si hay bytes
@@ -1033,7 +1044,7 @@ int main(void)
     ssd1306_init();
 
     // EEPROM 24AA515 en el mismo bus I2C
-    eeprom_init();
+    datalogger_init();
 
     // BME280 interior
     bme_present = bme280_init();

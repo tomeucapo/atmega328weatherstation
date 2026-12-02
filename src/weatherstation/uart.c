@@ -3,7 +3,6 @@
 #include <avr/interrupt.h>
 #include <avr/pgmspace.h>
 #include <stdlib.h>
-#include <string.h>
 
 #ifndef F_CPU
 #define F_CPU 8000000UL
@@ -110,23 +109,15 @@ void uart_tx_uint32(uint32_t v)
 
 void uart_tx_time(uint32_t seconds)
 {
-    char line[12]={0};
+    uint8_t hours = (uint8_t)((seconds / 3600UL) % 24);
+    uint8_t minutes = (uint8_t)((seconds / 60UL) % 60);
+    uint8_t secs = (uint8_t)(seconds % 60);
 
-    char hours[4]={0};
-    ultoa((seconds/60/60)%24, hours, 10);
-    strcat(line, hours);
-    strcat(line, ":");
-    
-    char minutes[4]={0};
-    ultoa((seconds/60)%60, minutes, 10);
-    strcat(line, minutes);
-    strcat(line, ":");
-    
-    char seconds_str[4]={0};
-    ultoa(seconds%60, seconds_str, 10);
-    strcat(line, seconds_str);
-
-    uart_tx_string(line);
+    uart_tx_uint32(hours);
+    uart_tx_char(':');
+    uart_tx_uint32(minutes);
+    uart_tx_char(':');
+    uart_tx_uint32(secs);
 }
 
 void uart_tx_hex(uint8_t v)

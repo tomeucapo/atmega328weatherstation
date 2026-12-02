@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <string.h>
 #include <avr/pgmspace.h>
 #include "twi.h"
 #include "uart.h"
@@ -139,12 +138,15 @@ static void eeprom_read(uint16_t addr, uint8_t *buf, uint16_t len)
 // el array (por ejemplo WP activo) donde el ACK si responde.
 static uint8_t eeprom_verify(uint16_t addr, const uint8_t *buf, uint8_t len)
 {
-    uint8_t tmp[EEPROM_REC_SIZE];
-
     if(len > EEPROM_REC_SIZE) len = EEPROM_REC_SIZE;
-    eeprom_read(addr, tmp, len);
-
-    return (uint8_t)(memcmp(tmp, buf, len) != 0);
+    while(len--)
+    {
+        uint8_t value;
+        eeprom_read(addr++, &value, 1);
+        if(value != *buf++)
+            return 1;
+    }
+    return 0;
 }
 
 static uint8_t eeprom_ack(uint8_t addr)
@@ -274,59 +276,20 @@ void eeprom_init(void)
     }
 }
 
-void eeprom_log_ext(uint32_t uptime_s, float wind_kmh, float temp_c, float hum_rh, float press_hpa, uint32_t rain_tips)
+void eeprom_write_record(const uint8_t *record)
 {
-    uint8_t buf[EEPROM_REC_SIZE];
-    uint16_t wind_x10;
-    int16_t temp_x10;
-    uint16_t hum_x10;
-    uint32_t press_x10;
     uint16_t slot;
     uint16_t addr;
 
-    if(!eeprom_present)
+    if(!eeprom_present || record == 0)
         return;
-
-    if(wind_kmh < 0) wind_kmh = 0;
-    wind_x10 = (uint16_t)(wind_kmh * 10.0f + 0.5f);
-    if(temp_c >= 0.0f)
-        temp_x10 = (int16_t)(temp_c * 10.0f + 0.5f);
-    else
-        temp_x10 = (int16_t)(temp_c * 10.0f - 0.5f);
-    if(hum_rh < 0) hum_rh = 0;
-    if(hum_rh > 100) hum_rh = 100;
-    hum_x10 = (uint16_t)(hum_rh * 10.0f + 0.5f);
-    if(press_hpa < 800.0f) press_hpa = 800.0f;
-    if(press_hpa > 1200.0f) press_hpa = 1200.0f;
-    press_x10 = (uint32_t)(press_hpa * 10.0f + 0.5f);
-
-    memset(buf, 0, sizeof(buf));
-
-    buf[0] = (uint8_t)(uptime_s);
-    buf[1] = (uint8_t)(uptime_s >> 8);
-    buf[2] = (uint8_t)(uptime_s >> 16);
-    buf[3] = (uint8_t)(uptime_s >> 24);
-    buf[4] = (uint8_t)(wind_x10);
-    buf[5] = (uint8_t)(wind_x10 >> 8);
-    buf[6] = (uint8_t)(temp_x10);
-    buf[7] = (uint8_t)(temp_x10 >> 8);
-    buf[8] = (uint8_t)(rain_tips);
-    buf[9] = (uint8_t)(rain_tips >> 8);
-    buf[10] = (uint8_t)(rain_tips >> 16);
-    buf[11] = (uint8_t)(rain_tips >> 24);
-    buf[12] = (uint8_t)(hum_x10);
-    buf[13] = (uint8_t)(hum_x10 >> 8);
-    buf[14] = (uint8_t)(press_x10);
-    buf[15] = (uint8_t)(press_x10 >> 8);
-    buf[16] = (uint8_t)(press_x10 >> 16);
-    buf[17] = (uint8_t)(press_x10 >> 24);
 
     slot = (uint16_t)(rec_count % EEPROM_REC_MAX);
     addr = (uint16_t)(EEPROM_HDR_PAGE + (uint32_t)slot * EEPROM_REC_SIZE);
 
-    eeprom_write(addr, buf, EEPROM_REC_SIZE);
+    eeprom_write(addr, record, EEPROM_REC_SIZE);
 
-    if(eeprom_verify(addr, buf, EEPROM_REC_SIZE))
+    if(eeprom_verify(addr, record, EEPROM_REC_SIZE))
     {
         eeprom_wr_fail = 1;
         return;
@@ -337,94 +300,48 @@ void eeprom_log_ext(uint32_t uptime_s, float wind_kmh, float temp_c, float hum_r
     eeprom_write_hdr(hdr_slot, rec_count);
 }
 
-void eeprom_log(uint32_t uptime_s, float wind_kmh, float temp_c, uint32_t rain_tips)
+uint8_t eeprom_read_record(uint32_t index, uint8_t *record)
 {
-    eeprom_log_ext(uptime_s, wind_kmh, temp_c, 0.0f, 1013.25f, rain_tips);
-}
-
-
-void eeprom_dump(void)
-{
-    uint8_t buf[EEPROM_REC_SIZE];
     uint32_t total;
-    uint32_t start;
-    uint32_t i;
+    uint32_t slot;
+    uint16_t addr;
 
-    if(!eeprom_present)
-    {
-        uart_tx_string_P(PSTR("EEPROM ABSENT\r\n"));
-        return;
-    }
-
-    if(eeprom_wr_fail)
-    {
-        // El chip responde en el bus pero no conserva lo escrito.
-        uart_tx_string_P(PSTR("EEPROM NO_ESCRITURA (revisar WP/GND)\r\n"));
-    }
+    if(!eeprom_present || record == 0)
+        return 0;
 
     total = rec_count;
     if(total > EEPROM_REC_MAX)
         total = EEPROM_REC_MAX;
+    if(index >= total)
+        return 0;
 
-    start = (rec_count > EEPROM_REC_MAX) ? (rec_count % EEPROM_REC_MAX) : 0;
+    slot = (eeprom_oldest_index() + index) % EEPROM_REC_MAX;
+    addr = (uint16_t)(EEPROM_HDR_PAGE + slot * EEPROM_REC_SIZE);
+    eeprom_read(addr, record, EEPROM_REC_SIZE);
+    return 1;
+}
 
-    uart_tx_string_P(PSTR("LOG_COUNT="));
-    uart_tx_uint32(rec_count);
-    uart_tx_string_P(PSTR("\r\n"));
-
-    for(i = 0; i < total; i++)
-    {
-        uint32_t slot = (start + i) % EEPROM_REC_MAX;
-        uint16_t addr = (uint16_t)(EEPROM_HDR_PAGE + slot * EEPROM_REC_SIZE);
-        uint32_t uptime;
-        uint16_t wind_x10;
-        int16_t temp_x10;
-        uint32_t rain;
-        uint16_t hum_x10 = 0;
-        uint32_t press_x10 = 101325;
-
-        eeprom_read(addr, buf, EEPROM_REC_SIZE);
-
-        uptime = (uint32_t)buf[0]
-               | ((uint32_t)buf[1] << 8)
-               | ((uint32_t)buf[2] << 16)
-               | ((uint32_t)buf[3] << 24);
-
-        wind_x10 = (uint16_t)(buf[4] | (buf[5] << 8));
-        temp_x10 = (int16_t)(buf[6] | (buf[7] << 8));
-
-        rain = (uint32_t)buf[8]
-             | ((uint32_t)buf[9] << 8)
-             | ((uint32_t)buf[10] << 16)
-             | ((uint32_t)buf[11] << 24);
-        if(total > 0) // new format
-        {
-            hum_x10 = (uint16_t)(buf[12] | (buf[13] << 8));
-            press_x10 = (uint32_t)buf[14]
-                      | ((uint32_t)buf[15] << 8)
-                      | ((uint32_t)buf[16] << 16)
-                      | ((uint32_t)buf[17] << 24);
-        }
-
-        uart_tx_string_P(PSTR("LOG "));
-        uart_tx_time(uptime);
-        uart_tx_char(' ');
-        uart_tx_decimal((int16_t)wind_x10);
-        uart_tx_char(' ');
-        uart_tx_decimal(temp_x10);
-        uart_tx_char(' ');
-        uart_tx_uint32(rain);
-        uart_tx_char(' ');
-        uart_tx_decimal((int16_t)hum_x10);
-        uart_tx_char(' ');
-        uart_tx_decimal((int16_t)(press_x10 / 10));
-        uart_tx_string_P(PSTR("\r\n"));
-    }
-
-    uart_tx_string_P(PSTR("LOG_END\r\n"));
+uint32_t eeprom_oldest_index(void)
+{
+    return (rec_count > EEPROM_REC_MAX) ? (rec_count % EEPROM_REC_MAX) : 0;
 }
 
 uint32_t eeprom_count(void)
 {
     return rec_count;
+}
+
+uint16_t eeprom_record_capacity(void)
+{
+    return EEPROM_REC_MAX;
+}
+
+uint8_t eeprom_is_present(void)
+{
+    return eeprom_present;
+}
+
+uint8_t eeprom_write_failed(void)
+{
+    return eeprom_wr_fail;
 }

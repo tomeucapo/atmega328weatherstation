@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define UART_BAUD 9600
-#define UART_RX_BUF_SIZE 64    // potencia de 2
+#define UART_RX_BUF_SIZE 32    // potencia de 2; 31 bytes utilizables
 
 void uart_init(void);
 void uart_tx_char(char c);

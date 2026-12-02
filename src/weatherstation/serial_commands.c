@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "ds18b20.h"
-#include "eeprom.h"
+#include "datalogger.h"
 #include "mcp23017.h"
 #include "prediction.h"
 #include "serial_commands.h"
@@ -301,7 +301,7 @@ static void handle_command(char *command)
     }
     else if(token_is(verb, "DUMP") && next_token(&cursor) == NULL)
     {
-        eeprom_dump();
+        datalogger_dump();
     }
     else if(token_is(verb, "VIEW") && next_token(&cursor) == NULL)
     {
