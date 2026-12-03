@@ -305,11 +305,10 @@ static void handle_command(char *command)
     }
     else if(token_is(verb, "VIEW") && next_token(&cursor) == NULL)
     {
-        *command_context->view_mode =
-            (uint8_t)((*command_context->view_mode + 1) % 3);
-        if(*command_context->view_mode == 0)
+        uint8_t view_mode = command_context->next_view_mode();
+        if(view_mode == 0)
             uart_tx_string_P(PSTR("VIEW=TEXT\r\n"));
-        else if(*command_context->view_mode == 1)
+        else if(view_mode == 1)
             uart_tx_string_P(PSTR("VIEW=EXT1\r\n"));
         else
             uart_tx_string_P(PSTR("VIEW=GRAPH\r\n"));
@@ -321,14 +320,14 @@ static void handle_command(char *command)
         {
             char *detail = next_token(&cursor);
             if(detail == NULL)
-                command_context->lora_init("LORA INIT");
+                command_context->lora_init(0);
             else if(token_is(detail, "DETAIL") && next_token(&cursor) == NULL)
-                command_context->lora_init("LORA INIT DETAIL");
+                command_context->lora_init(1);
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));
         }
         else if(token_is(action, "PROBE") && next_token(&cursor) == NULL)
-            command_context->lora_init("LORA PROBE");
+            command_context->lora_probe();
         else
             uart_tx_string_P(PSTR("ERR\r\n"));
     }
