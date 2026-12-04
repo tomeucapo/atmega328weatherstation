@@ -122,7 +122,7 @@ void uart_tx_time(uint32_t seconds)
 
 void uart_tx_hex(uint8_t v)
 {
-    const char hex_digits[] = "0123456789ABCDEF";
-    uart_tx_char(hex_digits[(v >> 4) & 0x0F]);
-    uart_tx_char(hex_digits[v & 0x0F]);
+    static const char hex_digits[] PROGMEM = "0123456789ABCDEF";
+    uart_tx_char((char)pgm_read_byte(&hex_digits[(v >> 4) & 0x0F]));
+    uart_tx_char((char)pgm_read_byte(&hex_digits[v & 0x0F]));
 }

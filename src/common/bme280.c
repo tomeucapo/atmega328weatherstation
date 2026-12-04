@@ -140,20 +140,29 @@ static int32_t bme280_compensate_temp(int32_t adc_T)
 
 static uint32_t bme280_compensate_press(int32_t adc_P)
 {
-    int64_t var1, var2, p;
-    var1 = ((int64_t)t_fine) - 128000;
-    var2 = var1 * var1 * (int64_t)dig_P6;
-    var2 = var2 + ((var1 * (int64_t)dig_P5) << 17);
-    var2 = var2 + (((int64_t)dig_P4) << 35);
-    var1 = ((var1 * var1 * (int64_t)dig_P3) >> 8) + ((var1 * (int64_t)dig_P2) << 12);
-    var1 = (((((int64_t)1) << 47) + var1)) * ((int64_t)dig_P1) >> 33;
-    if(var1 == 0) return 0;
-    p = 1048576 - adc_P;
-    p = (((p << 31) - var2) * 3125) / var1;
-    var1 = (((int64_t)dig_P9) * (p >> 13) * (p >> 13)) >> 25;
-    var2 = (((int64_t)dig_P8) * p) >> 19;
-    p = ((p + var1 + var2) >> 8) + (((int64_t)dig_P7) << 4);
-    return (uint32_t)p;
+    int32_t var1, var2;
+    uint32_t p;
+
+    var1 = (t_fine >> 1) - 64000L;
+    var2 = (((var1 >> 2) * (var1 >> 2)) >> 11) * (int32_t)dig_P6;
+    var2 = var2 + ((var1 * (int32_t)dig_P5) << 1);
+    var2 = (var2 >> 2) + ((int32_t)dig_P4 << 16);
+    var1 = (((dig_P3 * (((var1 >> 2) * (var1 >> 2)) >> 13)) >> 3) +
+            (((int32_t)dig_P2 * var1) >> 1)) >> 18;
+    var1 = ((32768L + var1) * (int32_t)dig_P1) >> 15;
+    if(var1 == 0)
+        return 0;
+
+    p = ((uint32_t)(1048576L - adc_P) - (uint32_t)(var2 >> 12)) * 3125UL;
+    if(p < 0x80000000UL)
+        p = (p << 1) / (uint32_t)var1;
+    else
+        p = (p / (uint32_t)var1) * 2UL;
+
+    var1 = ((int32_t)dig_P9 * (int32_t)(((p >> 3) * (p >> 3)) >> 13)) >> 12;
+    var2 = ((int32_t)(p >> 2) * (int32_t)dig_P8) >> 13;
+    p = (uint32_t)((int32_t)p + ((var1 + var2 + dig_P7) >> 4));
+    return p;
 }
 
 static uint32_t bme280_compensate_hum(int32_t adc_H)
@@ -228,7 +237,7 @@ uint8_t bme280_read(bme280_data_t *data)
     uint32_t H = bme280_compensate_hum(adc_H);
     
     data->temperature = T / 100.0f;
-    data->pressure = P / 256.0f / 100.0f; // hPa
+    data->pressure = P / 100.0f; // hPa
     data->humidity = H / 1024.0f;
     
     return 0;

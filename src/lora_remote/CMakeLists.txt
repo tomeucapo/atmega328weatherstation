@@ -35,6 +35,8 @@ add_compile_options(
     -DLORA_NODE_ID=${LORA_NODE_ID}
     -Os
     -Wall
+    -ffunction-sections
+    -fdata-sections
     -std=gnu11
 )
 
@@ -46,6 +48,7 @@ endif()
 
 add_link_options(
     -mmcu=${MCU}
+    -Wl,--gc-sections
 )
 
 add_executable(${TARGET}.elf

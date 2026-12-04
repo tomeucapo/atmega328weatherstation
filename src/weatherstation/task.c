@@ -100,12 +100,18 @@ static void task_rain_rate(void)
 static void task_sensors(void)
 {
     static uint32_t last_sample = 0;
+    static uint8_t conv_started = 0;
     uint32_t now;
     bme280_data_t bd;
 
     if(!uart_rx_available())
     {
-        current_temp = ds18b20_get_temp();
+        if(conv_started)
+            current_temp = ds18b20_read_temp();
+        conv_started = ds18b20_start_conversion();
+        if(!conv_started)
+            current_temp = DS18B20_ERROR_TEMP;
+
         if(bme_present)
         {
             if(bme280_read(&bd) == 0)
@@ -212,7 +218,7 @@ static void task_mcp_led(void)
     mcp23017_write_pin(MCP23017_PORTB, 0, last_state);
 }
 
-static sched_task_t task_list[] = {
+static const sched_task_t task_list[] PROGMEM = {
     { task_anemo,           50,     0 },
     { task_rain_rate,      250,     0 },
     { task_button,          50,     0 },
@@ -224,7 +230,10 @@ static sched_task_t task_list[] = {
     { task_log,          60000,  3000 }
 };
 
+static uint32_t task_next_run[sizeof(task_list) / sizeof(task_list[0])];
+
 void task_init(void)
 {
-    sched_init(task_list, (uint8_t)(sizeof(task_list) / sizeof(task_list[0])));
+    sched_init(task_list, task_next_run,
+               (uint8_t)(sizeof(task_list) / sizeof(task_list[0])));
 }

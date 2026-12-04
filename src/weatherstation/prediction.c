@@ -89,69 +89,47 @@ float pred_heat_index(float temp, float hum)
     return HI;
 }
 
-void pred_forecast(char *out, uint16_t len)
+const char *pred_forecast_P(void)
 {
     if(hist_count < 3)
-    {
-        copy_P(out, len, PSTR("PRED: INSUFICIENTES DATOS"));
-        return;
-    }
-    
+        return PSTR("PRED: INSUFICIENTES DATOS");
+
     // get last and older samples
     uint8_t last = (hist_head + PRED_HIST - 1) % PRED_HIST;
     uint8_t prev2 = (hist_head + PRED_HIST - 3) % PRED_HIST;
-    
+
     float press_now = hist[last].press_hpa;
     float press_p2 = hist[prev2].press_hpa;
-    
+
     float dpress_total = press_now - press_p2;
-    
+
     float hum_now = hist[last].hum_x10 / 10.0f;
     float wind_now = hist[last].wind_x10 / 10.0f;
     float dp_now = pred_dewpoint(hist[last].temp_x10 / 10.0f, hum_now);
     float temp_now = hist[last].temp_x10 / 10.0f;
-    
+
     // Zambretti-like simplified logic
     if(press_now < 1005.0f && dpress_total < -1.0f && hum_now > 80.0f)
-    {
-        copy_P(out, len, PSTR("PRED: LLUVIA PROBABLE/INMINENTE"));
-        return;
-    }
+        return PSTR("PRED: LLUVIA PROBABLE/INMINENTE");
     if(dpress_total < -1.5f && hum_now > 75.0f)
-    {
-        copy_P(out, len, PSTR("PRED: POSIBLE LLUVIA (BAJADA PRESION)"));
-        return;
-    }
+        return PSTR("PRED: POSIBLE LLUVIA (BAJADA PRESION)");
     if(dpress_total > 1.0f && hum_now < 70.0f && wind_now < 15.0f)
-    {
-        copy_P(out, len, PSTR("PRED: MEJORANDO / SOLEADO"));
-        return;
-    }
+        return PSTR("PRED: MEJORANDO / SOLEADO");
     if(press_now > 1023.0f && dpress_total >= -0.2f && hum_now < 60.0f)
-    {
-        copy_P(out, len, PSTR("PRED: ESTABLE / ANTICICLON"));
-        return;
-    }
+        return PSTR("PRED: ESTABLE / ANTICICLON");
     if(hum_now > 90.0f && temp_now - dp_now < 2.0f)
-    {
-        copy_P(out, len, PSTR("PRED: NIEBLA/ROCIO PROBABLE"));
-        return;
-    }
+        return PSTR("PRED: NIEBLA/ROCIO PROBABLE");
     if(wind_now > 25.0f && dpress_total < -0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: VIENTOS FUERTES + INESTABLE"));
-        return;
-    }
+        return PSTR("PRED: VIENTOS FUERTES + INESTABLE");
     if(dpress_total > 0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: TENDENCIA A MEJORAR"));
-        return;
-    }
+        return PSTR("PRED: TENDENCIA A MEJORAR");
     if(dpress_total < -0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: TENDENCIA A EMPEORAR"));
-        return;
-    }
-    
-    copy_P(out, len, PSTR("PRED: TIEMPO ESTABLE"));
+        return PSTR("PRED: TENDENCIA A EMPEORAR");
+
+    return PSTR("PRED: TIEMPO ESTABLE");
+}
+
+void pred_forecast(char *out, uint16_t len)
+{
+    copy_P(out, len, pred_forecast_P());
 }

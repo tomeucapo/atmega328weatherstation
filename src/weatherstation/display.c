@@ -160,7 +160,6 @@ static void update_graph(const display_data_t *data)
 
 static void update_remote(const display_data_t *data, uint32_t now_ms)
 {
-    char label[16];
     char value[16];
     uint8_t node = 0;
 
@@ -173,27 +172,23 @@ static void update_remote(const display_data_t *data, uint32_t now_ms)
         return;
     }
 
-    strcpy_P(label, PSTR("TEMP"));
     dtostrf(data->remote_temp[node], 5, 1, value);
     strcat_P(value, PSTR(" C"));
-    ssd1306_draw_string(2, 0, label);
+    ssd1306_draw_string_P(2, 0, PSTR("TEMP"));
     ssd1306_draw_string(2, 76, value);
 
-    strcpy_P(label, PSTR("HUM"));
     dtostrf(data->remote_humidity[node], 5, 1, value);
     strcat_P(value, PSTR(" %"));
-    ssd1306_draw_string(3, 0, label);
+    ssd1306_draw_string_P(3, 0, PSTR("HUM"));
     ssd1306_draw_string(3, 76, value);
 
-    strcpy_P(label, PSTR("PRES"));
     dtostrf(data->remote_pressure[node], 6, 1, value);
     strcat_P(value, PSTR(" hPa"));
-    ssd1306_draw_string(4, 0, label);
+    ssd1306_draw_string_P(4, 0, PSTR("PRES"));
     ssd1306_draw_string(4, 64, value);
 
     if(data->remote_battery_mv[node])
     {
-        strcpy_P(label, PSTR("BATT"));
         value[0] = (data->remote_battery_mv[node] / 1000) + '0';
         value[1] = '.';
         value[2] = ((data->remote_battery_mv[node] % 1000) / 100) + '0';
@@ -201,19 +196,18 @@ static void update_remote(const display_data_t *data, uint32_t now_ms)
         value[4] = ' ';
         value[5] = 'V';
         value[6] = '\0';
-        ssd1306_draw_string(5, 0, label);
+        ssd1306_draw_string_P(5, 0, PSTR("BATT"));
         ssd1306_draw_string(5, 76, value);
     }
     else
     {
-        ssd1306_draw_string(5, 0, PSTR("BATT"));
-        ssd1306_draw_string(5, 76, PSTR("--"));
+        ssd1306_draw_string_P(5, 0, PSTR("BATT"));
+        ssd1306_draw_string_P(5, 76, PSTR("--"));
     }
 
-    strcpy_P(label, PSTR("EDAD"));
     ultoa((now_ms - data->remote_last[node]) / 1000, value, 10);
     strcat_P(value, PSTR(" s"));
-    ssd1306_draw_string(6, 0, label);
+    ssd1306_draw_string_P(6, 0, PSTR("EDAD"));
     ssd1306_draw_string(6, 76, value);
     ssd1306_update();
 }
@@ -324,6 +318,8 @@ void display_add_temp_sample(float temperature)
 
 void display_update_if_idle(void)
 {
+    const lora_remote_data_t *n0;
+    const lora_remote_data_t *n1;
     display_data_t data;
     uint32_t remote_last[LORA_NODE_COUNT];
     uint16_t remote_battery_mv[LORA_NODE_COUNT];
@@ -331,21 +327,24 @@ void display_update_if_idle(void)
     float remote_temp[LORA_NODE_COUNT];
     float remote_humidity[LORA_NODE_COUNT];
     float remote_pressure[LORA_NODE_COUNT];
-    uint8_t i;
 
     if(uart_rx_available())
         return;
 
-    for(i = 0; i < LORA_NODE_COUNT; i++)
-    {
-        const lora_remote_data_t *node = lora_get_node(i);
-        remote_last[i] = node->last;
-        remote_battery_mv[i] = node->battery_mv;
-        remote_ok[i] = node->ok;
-        remote_temp[i] = node->temp;
-        remote_humidity[i] = node->hum;
-        remote_pressure[i] = node->press;
-    }
+    n0 = lora_get_node(0);
+    n1 = lora_get_node(1);
+    remote_last[0] = n0->last;
+    remote_last[1] = n1->last;
+    remote_battery_mv[0] = n0->battery_mv;
+    remote_battery_mv[1] = n1->battery_mv;
+    remote_ok[0] = n0->ok;
+    remote_ok[1] = n1->ok;
+    remote_temp[0] = n0->temp;
+    remote_temp[1] = n1->temp;
+    remote_humidity[0] = n0->hum;
+    remote_humidity[1] = n1->hum;
+    remote_pressure[0] = n0->press;
+    remote_pressure[1] = n1->press;
 
     data.wind_speed = velocidad;
     data.rain_rate = rain_rate_mm_h;

@@ -150,7 +150,7 @@ static uint8_t ssd1306_set_page(uint8_t page)
 
 void ssd1306_init(void)
 {
-    const uint8_t init_seq[] = {
+    static const uint8_t init_seq[] PROGMEM = {
         0xAE,       // display off
         0xD5, 0x80, // ratio oscilador
         0xA8, 0x3F, // multiplex 1/64
@@ -176,7 +176,7 @@ void ssd1306_init(void)
         uint8_t ok = 1;
 
         for(uint8_t i = 0; i < sizeof(init_seq); i++)
-            ok &= ssd1306_cmd(init_seq[i]);
+            ok &= ssd1306_cmd(pgm_read_byte(&init_seq[i]));
 
         if(ok)
             break;

@@ -134,6 +134,7 @@ static void sleep_8s(void)
 
     set_sleep_mode(SLEEP_MODE_PWR_DOWN);
     sleep_enable();
+    sleep_bod_disable();
     sei();
     sleep_cpu();
     sleep_disable();
@@ -191,15 +192,17 @@ int main(void)
     // El nodo usa SPI, UART (solo debug) y ADC; mantener los periféricos
     // requeridos habilitados. El ahorro de energía se limita al modo sleep.
 #if LORA_DEBUG_UART
+    power_usart0_enable();
     debug_uart_init();
     debug_uart_string_P(PSTR("LoRa remote boot, node="));
     debug_uart_u16(LORA_NODE_ID);
     debug_uart_string_P(PSTR("\r\n"));
+#else
+    power_usart0_disable();
 #endif
     power_spi_enable();
-    power_usart0_enable();
     power_twi_enable();
-    power_adc_enable();
+    power_adc_disable();
 
     LED_DDR |= (1 << STATUS_LED_BIT) | (1 << TX_ACTIV_LED_BIT);
     // STATUS se mantiene encendido hasta inicializar correctamente el SX127x.

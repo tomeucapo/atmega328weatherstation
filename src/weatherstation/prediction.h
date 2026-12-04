@@ -16,7 +16,8 @@ typedef struct {
 void pred_init(void);
 void pred_add_sample(float temp, float hum, float press, float wind, float rain_mm);
 
-// Escribe en 'out' (RAM) una prediccion de texto copiada desde flash.
+// Devuelve una prediccion de texto almacenada en flash (PROGMEM).
+const char *pred_forecast_P(void);
 void pred_forecast(char *out, uint16_t len);
 float pred_dewpoint(float temp, float hum);
 float pred_heat_index(float temp, float hum);

@@ -12,7 +12,8 @@
 
 static volatile uint32_t tick_count = 0;
 
-static sched_task_t *tasks = NULL;
+static const sched_task_t *tasks = NULL;
+static uint32_t *task_next_run = NULL;
 static uint8_t task_count = 0;
 
 void sched_tick(void)
@@ -34,33 +35,38 @@ uint32_t sched_get_tick(void)
     return now;
 }
 
-void sched_init(sched_task_t *task_list, uint8_t count)
+void sched_init(const sched_task_t *task_list, uint32_t *next_run, uint8_t count)
 {
     uint8_t i;
-    uint32_t now = tick_count;
+    uint32_t now = sched_get_tick();
 
     tasks = task_list;
+    task_next_run = next_run;
     task_count = count;
 
     for(i = 0; i < task_count; i++)
     {
-        tasks[i].next_run = now + tasks[i].phase + tasks[i].interval;
+        uint16_t phase = pgm_read_word(&tasks[i].phase);
+        uint16_t interval = pgm_read_word(&tasks[i].interval);
+        task_next_run[i] = now + phase + interval;
     }
 }
 
 void sched_manage(void)
 {
     uint8_t i;
-    uint32_t now = tick_count;
+    uint32_t now = sched_get_tick();
 
     for(i = 0; i < task_count; i++)
     {
         // Si la tarea llega tarde, se re-programa desde ahora:
         // no se acumulan ejecuciones perdidas.
-        if((int32_t)(now - tasks[i].next_run) >= 0)
+        if((int32_t)(now - task_next_run[i]) >= 0)
         {
-            tasks[i].next_run = now + tasks[i].interval;
-            tasks[i].fn();
+            uint16_t interval = pgm_read_word(&tasks[i].interval);
+            void (*fn)(void) = (void (*)(void))pgm_read_word(&tasks[i].fn);
+            task_next_run[i] = now + interval;
+            fn();
         }
     }
 }

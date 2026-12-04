@@ -284,12 +284,8 @@ int main(void)
 
     if(mcp_present)
     {
-        char addr[5] = "0x";
-
-        utoa(MCP23017_I2C_ADDR, addr + 2, 16);
-
-        uart_tx_string_P(PSTR("MCP23017 DETECTED I2C ADDR="));
-        uart_tx_string(addr);
+        uart_tx_string_P(PSTR("MCP23017 DETECTED I2C ADDR=0x"));
+        uart_tx_hex(MCP23017_I2C_ADDR);
         uart_tx_string_P(PSTR("\r\n"));
     }
     else
