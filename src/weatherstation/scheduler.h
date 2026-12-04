@@ -22,6 +22,9 @@ void sched_tick(void);
 // Devuelve el contador de ticks (ms transcurridos).
 uint32_t sched_get_tick(void);
 
+// Devuelve el contador de ticks sin bloquear interrupciones (solo desde ISR).
+uint32_t sched_get_tick_isr(void);
+
 // Ejecuta las tareas que les toque (llamar desde el bucle principal).
 void sched_manage(void);
 

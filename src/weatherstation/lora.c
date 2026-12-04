@@ -2,7 +2,6 @@
 
 #include <avr/pgmspace.h>
 #include <stdlib.h>
-#include <stdlib.h>
 
 #include "sx127x.h"
 #include "lora_proto.h"
@@ -96,9 +95,9 @@ void lora_task(void)
             if(w.node_id >= 1 && w.node_id <= LORA_NODE_COUNT)
             {
                 lora_remote_data_t *node = &ext_nodes[w.node_id - 1];
-                node->temp = w.temp_x10 / 10.0f;
-                node->hum = w.hum_x10 / 10.0f;
-                node->press = w.press_hpa;
+                node->temp_x10 = w.temp_x10;
+                node->hum_x10 = w.hum_x10;
+                node->press_hpa = w.press_hpa;
                 node->last = sched_get_tick();
                 node->ok = 1;
                 node->seq = w.seq;
@@ -124,7 +123,6 @@ void lora_task(void)
 void lora_print_ext_status(uint8_t index, uint8_t numbered)
 {
     const lora_remote_data_t *node = lora_get_node(index);
-    char buffer[16];
     char suffix = (char)('1' + index);
 
     if(!lora_present)
@@ -146,38 +144,32 @@ void lora_print_ext_status(uint8_t index, uint8_t numbered)
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_AGE="));
-    ultoa((sched_get_tick() - node->last) / 1000, buffer, 10);
-    uart_tx_string(buffer);
+    uart_tx_uint32((sched_get_tick() - node->last) / 1000);
     uart_tx_string_P(PSTR(" s\r\nEXT"));
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_TEMP="));
-    dtostrf(node->temp, 6, 2, buffer);
-    uart_tx_string(buffer);
-    uart_tx_string_P(PSTR(" C\r\nEXT"));
+    uart_tx_decimal(node->temp_x10);
+    uart_tx_string_P(PSTR("0 C\r\nEXT"));
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_HUM="));
-    dtostrf(node->hum, 5, 1, buffer);
-    uart_tx_string(buffer);
+    uart_tx_decimal((int16_t)node->hum_x10);
     uart_tx_string_P(PSTR(" %RH\r\nEXT"));
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_PRESS="));
-    dtostrf(node->press, 7, 2, buffer);
-    uart_tx_string(buffer);
-    uart_tx_string_P(PSTR(" hPa\r\nEXT"));
+    uart_tx_uint32(node->press_hpa);
+    uart_tx_string_P(PSTR(".00 hPa\r\nEXT"));
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_BATTERY="));
     if(node->battery_mv)
     {
-        buffer[0] = (node->battery_mv / 1000) + '0';
-        buffer[1] = '.';
-        buffer[2] = ((node->battery_mv % 1000) / 100) + '0';
-        buffer[3] = ((node->battery_mv % 100) / 10) + '0';
-        buffer[4] = '\0';
-        uart_tx_string(buffer);
+        uart_tx_char((char)((node->battery_mv / 1000) + '0'));
+        uart_tx_char('.');
+        uart_tx_char((char)(((node->battery_mv % 1000) / 100) + '0'));
+        uart_tx_char((char)(((node->battery_mv % 100) / 10) + '0'));
         uart_tx_string_P(PSTR(" V\r\nEXT"));
     }
     else
@@ -185,10 +177,8 @@ void lora_print_ext_status(uint8_t index, uint8_t numbered)
     if(numbered)
         uart_tx_char(suffix);
     uart_tx_string_P(PSTR("_SEQ="));
-    ultoa(node->seq, buffer, 10);
-    uart_tx_string(buffer);
+    uart_tx_uint32(node->seq);
     uart_tx_string_P(PSTR("\r\nEXT_BAD="));
-    ultoa(lora_bad, buffer, 10);
-    uart_tx_string(buffer);
+    uart_tx_uint32(lora_bad);
     uart_tx_string_P(PSTR("\r\n"));
 }

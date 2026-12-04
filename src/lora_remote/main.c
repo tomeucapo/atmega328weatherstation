@@ -97,11 +97,19 @@ void debug_uart_hex8(uint8_t value)
     debug_uart_char(hex[value & 0x0F]);
 }
 
-static void debug_uart_float(float value, uint8_t precision)
+static void debug_uart_x10(int16_t value)
 {
-    char buf[16];
-    dtostrf(value, 1, precision, buf);
-    debug_uart_string(buf);
+    uint16_t u;
+    if(value < 0)
+    {
+        debug_uart_char('-');
+        u = (uint16_t)(-value);
+    }
+    else
+        u = (uint16_t)value;
+    debug_uart_u16(u / 10);
+    debug_uart_char('.');
+    debug_uart_char((char)('0' + (u % 10)));
 }
 #endif
 
@@ -143,8 +151,12 @@ static void sleep_8s(void)
 
 static void sleep_period(void)
 {
+    power_spi_disable();
+    power_twi_disable();
     for(uint8_t i = 0; i < (TX_PERIOD_S + WDT_PERIOD_S - 1) / WDT_PERIOD_S; i++)
         sleep_8s();
+    power_spi_enable();
+    power_twi_enable();
 }
 
 // Mide VIN antes del regulador usando PC0/ADC0 y AVCC como referencia.
@@ -189,8 +201,21 @@ int main(void)
 {
     uint16_t seq = 0;
 
-    // El nodo usa SPI, UART (solo debug) y ADC; mantener los periféricos
-    // requeridos habilitados. El ahorro de energía se limita al modo sleep.
+    // El nodo usa SPI, TWI, UART (solo debug) y ADC; apagar comparador
+    // analogico, buffers digitales en pines ADC/AIN y timers no usados.
+    ACSR = (1 << ACD);
+    DIDR0 = 0x3F;
+    DIDR1 = (1 << AIN1D) | (1 << AIN0D);
+    // Activar pull-up en pines GPIO no usados (PC1..PC3, PD0, PD5..PD7, PB2)
+    // para evitar entradas flotantes durante power-down.
+    PORTC |= (1 << PC1) | (1 << PC2) | (1 << PC3);
+    PORTD |= (1 << PD0) | (1 << PD5) | (1 << PD6) | (1 << PD7);
+#if !LORA_DEBUG_UART
+    PORTD |= (1 << PD1);
+#endif
+    power_timer0_disable();
+    power_timer1_disable();
+    power_timer2_disable();
 #if LORA_DEBUG_UART
     power_usart0_enable();
     debug_uart_init();
@@ -272,24 +297,15 @@ int main(void)
 
     while(1)
     {
-        bme280_data_t d;
+        int16_t temp_x10;
+        uint16_t hum_x10;
+        uint16_t press_hpa;
         lora_weather_t frame;
 
-        if(bme280_forced_read(&d) == 0)
+        if(bme280_forced_read_x10(&temp_x10, &hum_x10, &press_hpa) == 0)
         {
-            int16_t temp_x10;
-            uint16_t hum_x10;
-            uint16_t press_hpa;
             uint16_t battery_mv;
             uint8_t tx_ok;
-
-            if(d.temperature >= 0.0f)
-                temp_x10 = (int16_t)(d.temperature * 10.0f + 0.5f);
-            else
-                temp_x10 = (int16_t)(d.temperature * 10.0f - 0.5f);
-
-            hum_x10 = (uint16_t)(d.humidity * 10.0f + 0.5f);
-            press_hpa = (uint16_t)(d.pressure + 0.5f);
 
             battery_mv = read_battery_mv();
             lora_build_weather(&frame, LORA_NODE_ID, seq, temp_x10, hum_x10,
@@ -299,11 +315,11 @@ int main(void)
             debug_uart_string_P(PSTR("DATA seq="));
             debug_uart_u16(seq);
             debug_uart_string_P(PSTR(" T="));
-            debug_uart_float(d.temperature, 2);
+            debug_uart_x10(temp_x10);
             debug_uart_string_P(PSTR("C H="));
-            debug_uart_float(d.humidity, 1);
+            debug_uart_x10((int16_t)hum_x10);
             debug_uart_string_P(PSTR("% P="));
-            debug_uart_float(d.pressure, 1);
+            debug_uart_u16(press_hpa);
             debug_uart_string_P(PSTR("hPa VIN="));
             debug_uart_u16(battery_mv);
             debug_uart_string_P(PSTR("mV\r\nTX FIFO... A"));

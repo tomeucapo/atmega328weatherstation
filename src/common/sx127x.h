@@ -37,7 +37,7 @@ void sx127x_set_rf_enabled(uint8_t enabled);
 // Duerme el radio (bajo consumo entre transmisiones del nodo).
 void sx127x_sleep(void);
 
-// Transmite un paquete (max. SX127X_MAX_PAYLOAD) y vuelve a RX.
+// Transmite un paquete (max. SX127X_MAX_PAYLOAD) y deja el radio en standby.
 // Devuelve 1 si se completo el TxDone.
 uint8_t sx127x_send(const uint8_t *data, uint8_t len);
 

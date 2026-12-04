@@ -13,27 +13,6 @@ static pred_sample_t hist[PRED_HIST];
 static uint8_t hist_head = 0;
 static uint8_t hist_count = 0;
 
-static int16_t scaled_i16(float v)
-{
-    float s = v * 10.0f;
-
-    if(s >= 0.0f)
-        return (int16_t)(s + 0.5f);
-
-    return (int16_t)(s - 0.5f);
-}
-
-static uint16_t scaled_u16(float v)
-{
-    if(v <= 0.0f)
-        return 0;
-
-    if(v >= 6553.5f)
-        return 65535;
-
-    return (uint16_t)(v * 10.0f + 0.5f);
-}
-
 static void copy_P(char *out, uint16_t len, const char *src)
 {
     if(len == 0)
@@ -50,15 +29,15 @@ void pred_init(void)
     memset(hist, 0, sizeof(hist));
 }
 
-void pred_add_sample(float temp, float hum, float press, float wind, float rain_mm)
+void pred_add_sample(int16_t temp_x10, uint16_t hum_x10,
+                     uint16_t press_x10, int16_t wind_x10)
 {
     uint8_t idx = hist_head;
 
-    hist[idx].temp_x10 = scaled_i16(temp);
-    hist[idx].hum_x10 = scaled_u16(hum);
-    hist[idx].press_hpa = scaled_u16(press);
-    hist[idx].wind_x10 = scaled_i16(wind);
-    hist[idx].rain_mm_x10 = scaled_u16(rain_mm);
+    hist[idx].temp_x10 = temp_x10;
+    hist[idx].hum_x10 = hum_x10;
+    hist[idx].press_x10 = press_x10;
+    hist[idx].wind_x10 = wind_x10;
 
     hist_head = (hist_head + 1) % PRED_HIST;
     if(hist_count < PRED_HIST)
@@ -98,32 +77,30 @@ const char *pred_forecast_P(void)
     uint8_t last = (hist_head + PRED_HIST - 1) % PRED_HIST;
     uint8_t prev2 = (hist_head + PRED_HIST - 3) % PRED_HIST;
 
-    float press_now = hist[last].press_hpa;
-    float press_p2 = hist[prev2].press_hpa;
+    uint16_t press_now = hist[last].press_x10;
+    int16_t dpress_x10 = (int16_t)press_now - (int16_t)hist[prev2].press_x10;
 
-    float dpress_total = press_now - press_p2;
-
-    float hum_now = hist[last].hum_x10 / 10.0f;
-    float wind_now = hist[last].wind_x10 / 10.0f;
-    float dp_now = pred_dewpoint(hist[last].temp_x10 / 10.0f, hum_now);
+    uint16_t hum_now = hist[last].hum_x10;
+    int16_t wind_now = hist[last].wind_x10;
     float temp_now = hist[last].temp_x10 / 10.0f;
+    float dp_now = pred_dewpoint(temp_now, hum_now / 10.0f);
 
-    // Zambretti-like simplified logic
-    if(press_now < 1005.0f && dpress_total < -1.0f && hum_now > 80.0f)
+    // Zambretti-like simplified logic (valores escalados x10)
+    if(press_now < 10050 && dpress_x10 < -10 && hum_now > 800)
         return PSTR("PRED: LLUVIA PROBABLE/INMINENTE");
-    if(dpress_total < -1.5f && hum_now > 75.0f)
+    if(dpress_x10 < -15 && hum_now > 750)
         return PSTR("PRED: POSIBLE LLUVIA (BAJADA PRESION)");
-    if(dpress_total > 1.0f && hum_now < 70.0f && wind_now < 15.0f)
+    if(dpress_x10 > 10 && hum_now < 700 && wind_now < 150)
         return PSTR("PRED: MEJORANDO / SOLEADO");
-    if(press_now > 1023.0f && dpress_total >= -0.2f && hum_now < 60.0f)
+    if(press_now > 10230 && dpress_x10 >= -2 && hum_now < 600)
         return PSTR("PRED: ESTABLE / ANTICICLON");
-    if(hum_now > 90.0f && temp_now - dp_now < 2.0f)
+    if(hum_now > 900 && temp_now - dp_now < 2.0f)
         return PSTR("PRED: NIEBLA/ROCIO PROBABLE");
-    if(wind_now > 25.0f && dpress_total < -0.5f)
+    if(wind_now > 250 && dpress_x10 < -5)
         return PSTR("PRED: VIENTOS FUERTES + INESTABLE");
-    if(dpress_total > 0.5f)
+    if(dpress_x10 > 5)
         return PSTR("PRED: TENDENCIA A MEJORAR");
-    if(dpress_total < -0.5f)
+    if(dpress_x10 < -5)
         return PSTR("PRED: TENDENCIA A EMPEORAR");
 
     return PSTR("PRED: TIEMPO ESTABLE");

@@ -134,7 +134,7 @@ static void task_sensors(void)
 
         last_sample = now;
         if(sample == DS18B20_ERROR_TEMP && remote >= 0)
-            sample = lora_get_node((uint8_t)remote)->temp;
+            sample = lora_get_node((uint8_t)remote)->temp_x10 / 10.0f;
         if(sample == DS18B20_ERROR_TEMP && bme_present && bme_temp > -50.0f)
             sample = bme_temp;
         display_add_temp_sample(sample);
@@ -154,10 +154,10 @@ static void task_log(void)
     if(remote >= 0)
     {
         const lora_remote_data_t *node = lora_get_node((uint8_t)remote);
-        hlog = node->hum;
-        plog = node->press;
+        hlog = node->hum_x10 / 10.0f;
+        plog = node->press_hpa;
         if(tlog == DS18B20_ERROR_TEMP)
-            tlog = node->temp;
+            tlog = node->temp_x10 / 10.0f;
     }
     else if(bme_present)
     {
@@ -173,11 +173,10 @@ static void task_log(void)
 
     datalogger_write(sched_get_tick() / 1000, velocidad, tlog, hlog, plog,
                      rain, &record);
-    pred_add_sample(record.temp_x10 / 10.0f,
-                    record.hum_x10 / 10.0f,
-                    record.press_x10 / 10.0f,
-                    record.wind_x10 / 10.0f,
-                    rain * RAIN_MM_PER_TIP);
+    pred_add_sample(record.temp_x10,
+                    record.hum_x10,
+                    (uint16_t)record.press_x10,
+                    (int16_t)record.wind_x10);
 }
 
 // Lee el boton con antirrebote y cambia el modo de pantalla al pulsarlo.
@@ -202,7 +201,10 @@ static void task_button(void)
         stable = raw;
         counter = 0;
         if(stable == 0)
+        {
             display_next_view_mode();
+            display_update_if_idle();
+        }
     }
 }
 
@@ -225,7 +227,7 @@ static const sched_task_t task_list[] PROGMEM = {
     { task_mcp_led,        100,     0 },
     { task_serial,           5,     0 },
     { lora_task,           100,     0 },
-    { display_update_if_idle, 500,  0 },
+    { display_update_if_idle, 1000, 0 },
     { task_sensors,       2000,   100 },
     { task_log,          60000,  3000 }
 };

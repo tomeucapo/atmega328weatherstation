@@ -5,11 +5,11 @@
 #include "lora_proto.h"
 
 typedef struct {
-    float temp;
-    float hum;
-    float press;
     uint32_t last;
     uint16_t seq;
+    int16_t temp_x10;
+    uint16_t hum_x10;
+    uint16_t press_hpa;
     uint16_t battery_mv;
     uint8_t ok;
 } lora_remote_data_t;

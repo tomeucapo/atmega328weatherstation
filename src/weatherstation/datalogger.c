@@ -40,7 +40,7 @@ static void datalogger_record_set(datalogger_record_t *record,
     else if(press_hpa > 1200.0f)
         record->press_x10 = 12000;
     else
-        record->press_x10 = (uint32_t)(press_hpa * 10.0f + 0.5f);
+        record->press_x10 = (uint16_t)(press_hpa * 10.0f + 0.5f);
 
     record->rain_tips = rain_tips;
 }
@@ -67,8 +67,6 @@ static void serialize_record(const datalogger_record_t *record,
     bytes[13] = (uint8_t)(record->hum_x10 >> 8);
     bytes[14] = (uint8_t)record->press_x10;
     bytes[15] = (uint8_t)(record->press_x10 >> 8);
-    bytes[16] = (uint8_t)(record->press_x10 >> 16);
-    bytes[17] = (uint8_t)(record->press_x10 >> 24);
 }
 
 static void deserialize_record(const uint8_t bytes[DATALOGGER_RECORD_SIZE],
@@ -85,10 +83,7 @@ static void deserialize_record(const uint8_t bytes[DATALOGGER_RECORD_SIZE],
                       | ((uint32_t)bytes[10] << 16)
                       | ((uint32_t)bytes[11] << 24);
     record->hum_x10 = (uint16_t)(bytes[12] | ((uint16_t)bytes[13] << 8));
-    record->press_x10 = (uint32_t)bytes[14]
-                      | ((uint32_t)bytes[15] << 8)
-                      | ((uint32_t)bytes[16] << 16)
-                      | ((uint32_t)bytes[17] << 24);
+    record->press_x10 = (uint16_t)(bytes[14] | ((uint16_t)bytes[15] << 8));
 }
 
 void datalogger_init(void)

@@ -9,7 +9,7 @@ typedef struct {
     uint16_t wind_x10;
     int16_t temp_x10;
     uint16_t hum_x10;
-    uint32_t press_x10;
+    uint16_t press_x10;
     uint32_t rain_tips;
 } datalogger_record_t;
 

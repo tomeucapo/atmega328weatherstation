@@ -2,6 +2,8 @@
 #include "twi.h"
 #include "mcp23017.h"
 
+static uint8_t olat_cache[2];
+
 void mcp23017_write_reg(uint8_t reg, uint8_t value)
 {
     if(twi_start())
@@ -72,6 +74,8 @@ void mcp23017_init(void)
     // IODIRA una sola vez para no pisar el sentido de GPA7.
     mcp23017_write_reg(MCP23017_IODIRA, 0x80);
     mcp23017_write_reg(MCP23017_IODIRB, 0x00);
+    olat_cache[0] = 0x00;
+    olat_cache[1] = 0x00;
     mcp23017_write_reg(MCP23017_OLATA, 0x00);
     mcp23017_write_reg(MCP23017_OLATB, 0x00);
 }
@@ -90,7 +94,9 @@ void mcp23017_pullup(uint8_t port, uint8_t mask)
 
 void mcp23017_write_port(uint8_t port, uint8_t value)
 {
-    uint8_t reg = (port == MCP23017_PORTA) ? MCP23017_OLATA : MCP23017_OLATB;
+    uint8_t idx = (port == MCP23017_PORTA) ? 0 : 1;
+    uint8_t reg = idx ? MCP23017_OLATB : MCP23017_OLATA;
+    olat_cache[idx] = value;
     mcp23017_write_reg(reg, value);
 }
 
@@ -102,16 +108,16 @@ uint8_t mcp23017_read_port(uint8_t port)
 
 void mcp23017_write_pin(uint8_t port, uint8_t pin, uint8_t value)
 {
-    uint8_t reg = (port == MCP23017_PORTA) ? MCP23017_OLATA : MCP23017_OLATB;
-    uint8_t latch = mcp23017_read_reg(reg);
-    uint8_t mask = (1 << pin);
+    uint8_t idx = (port == MCP23017_PORTA) ? 0 : 1;
+    uint8_t reg = idx ? MCP23017_OLATB : MCP23017_OLATA;
+    uint8_t mask = (uint8_t)(1 << pin);
 
     if(value)
-        latch |= mask;
+        olat_cache[idx] |= mask;
     else
-        latch &= ~mask;
+        olat_cache[idx] &= (uint8_t)~mask;
 
-    mcp23017_write_reg(reg, latch);
+    mcp23017_write_reg(reg, olat_cache[idx]);
 }
 
 uint8_t mcp23017_read_pin(uint8_t port, uint8_t pin)

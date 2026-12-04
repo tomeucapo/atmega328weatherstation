@@ -89,12 +89,3 @@ float ds18b20_read_temp(void)
     ds18b20_spi_resume(spi_was_enabled);
     return temp;
 }
-
-float ds18b20_get_temp(void)
-{
-    if(!ds18b20_start_conversion())
-        return DS18B20_ERROR_TEMP;
-
-    _delay_ms(DS18B20_CONV_MS);
-    return ds18b20_read_temp();
-}

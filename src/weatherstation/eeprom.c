@@ -36,9 +36,10 @@
 #define EEPROM_REC_SIZE  24
 #define EEPROM_REC_MAX   ((EEPROM_SIZE - EEPROM_HDR_PAGE) / EEPROM_REC_SIZE)
 
-// Diagnostico por UART durante la inicializacion. Ponlo a 0 cuando
-// ya no lo necesites.
-#define EEPROM_DEBUG 1
+// Diagnostico por UART durante la inicializacion. Ponlo a 1 si lo necesitas.
+#ifndef EEPROM_DEBUG
+#define EEPROM_DEBUG 0
+#endif
 
 static uint8_t  eeprom_present = 0;
 static uint8_t  eeprom_wr_fail = 0;
@@ -138,13 +139,24 @@ static void eeprom_read(uint16_t addr, uint8_t *buf, uint16_t len)
 // el array (por ejemplo WP activo) donde el ACK si responde.
 static uint8_t eeprom_verify(uint16_t addr, const uint8_t *buf, uint8_t len)
 {
-    if(len > EEPROM_REC_SIZE) len = EEPROM_REC_SIZE;
-    while(len--)
+    uint8_t check[8];
+
+    if(len > EEPROM_REC_SIZE)
+        len = EEPROM_REC_SIZE;
+
+    while(len)
     {
-        uint8_t value;
-        eeprom_read(addr++, &value, 1);
-        if(value != *buf++)
-            return 1;
+        uint8_t chunk = (len > sizeof(check)) ? sizeof(check) : len;
+
+        eeprom_read(addr, check, chunk);
+        for(uint8_t i = 0; i < chunk; i++)
+        {
+            if(check[i] != buf[i])
+                return 1;
+        }
+        addr = (uint16_t)(addr + chunk);
+        buf += chunk;
+        len = (uint8_t)(len - chunk);
     }
     return 0;
 }
@@ -179,12 +191,9 @@ static void eeprom_write_hdr(uint8_t slot, uint32_t count)
 #if EEPROM_DEBUG
 static void eeprom_tx_hex(const uint8_t *b, uint8_t n)
 {
-    static const char hex[] PROGMEM = "0123456789ABCDEF";
-
     for(uint8_t i = 0; i < n; i++)
     {
-        uart_tx_char(pgm_read_byte(&hex[b[i] >> 4]));
-        uart_tx_char(pgm_read_byte(&hex[b[i] & 0x0F]));
+        uart_tx_hex(b[i]);
         uart_tx_char(' ');
     }
 
@@ -219,11 +228,7 @@ void eeprom_init(void)
 
 #if EEPROM_DEBUG
     uart_tx_string_P(PSTR("EEPROM addr=0x"));
-    {
-        static const char hex[] PROGMEM = "0123456789ABCDEF";
-        uart_tx_char(pgm_read_byte(&hex[eeprom_slave_addr >> 4]));
-        uart_tx_char(pgm_read_byte(&hex[eeprom_slave_addr & 0x0F]));
-    }
+    uart_tx_hex(eeprom_slave_addr);
     uart_tx_string_P(PSTR("\r\n"));
 #endif
 

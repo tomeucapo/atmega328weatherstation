@@ -8,6 +8,5 @@
 void ds18b20_init(void);
 uint8_t ds18b20_start_conversion(void);
 float ds18b20_read_temp(void);
-float ds18b20_get_temp(void);
 
 #endif

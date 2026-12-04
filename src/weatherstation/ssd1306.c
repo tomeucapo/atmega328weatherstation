@@ -136,16 +136,24 @@ static uint8_t ssd1306_cmd(uint8_t cmd)
     return 1;
 }
 
-// Selecciona la pagina y vuelve a la columna 0 (modo paginado)
+// Selecciona la pagina y vuelve a la columna 0 (modo paginado) en una sola transaccion I2C
 static uint8_t ssd1306_set_page(uint8_t page)
 {
-    uint8_t ok = 1;
+    if(twi_start())
+        return 0;
 
-    ok &= ssd1306_cmd(0xB0 | (page & 0x07));
-    ok &= ssd1306_cmd(0x00);
-    ok &= ssd1306_cmd(0x10);
+    if(twi_write_byte(SSD1306_I2C_ADDR << 1) ||
+       twi_write_byte(SSD1306_COMMAND) ||
+       twi_write_byte(0xB0 | (page & 0x07)) ||
+       twi_write_byte(0x00) ||
+       twi_write_byte(0x10))
+    {
+        twi_stop();
+        return 0;
+    }
 
-    return ok;
+    twi_stop();
+    return 1;
 }
 
 void ssd1306_init(void)
@@ -273,11 +281,11 @@ void ssd1306_update(void)
     for(uint8_t page = 0; page < SSD1306_PAGES; page++)
     {
         uint8_t *cur = &ssd1306_buffer[page * SSD1306_WIDTH];
-        uint16_t sum = 0;
+        uint16_t sum = 0x55AA;
         uint8_t ok;
 
         for(uint8_t i = 0; i < SSD1306_WIDTH; i++)
-            sum += cur[i];
+            sum = (uint16_t)(((sum << 5) + sum) ^ cur[i]);
 
         if(sum == ssd1306_checksum[page])
             continue;

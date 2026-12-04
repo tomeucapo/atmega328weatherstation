@@ -102,7 +102,8 @@ ISR(TIMER1_CAPT_vect)
 
 ISR(TIMER1_OVF_vect)
 {
-    overflow_counter++;
+    if(overflow_counter <= MAX_OVERFLOWS_NO_SIGNAL)
+        overflow_counter++;
 }
 
 // ======================================================
@@ -165,7 +166,7 @@ ISR(PCINT0_vect)
 
     if(!old_state && new_state)
     {
-        uint32_t now = sched_get_tick();
+        uint32_t now = sched_get_tick_isr();
 
         if((now - rain_last_pulse) > RAIN_DEBOUNCE_MS)
         {
@@ -177,45 +178,23 @@ ISR(PCINT0_vect)
     old_state = new_state;
 }
 
-void calculate_anemo_velocity()
+void calculate_anemo_velocity(void)
 {
-        if(overflow_counter > MAX_OVERFLOWS_NO_SIGNAL)
-            velocidad = 0;
-        
-        if(!new_data)
-            return;
-        
-        float frequency = 0;
-        uint16_t local_period;
+    if(overflow_counter > MAX_OVERFLOWS_NO_SIGNAL)
+        velocidad = 0;
 
-        cli();
-        local_period = period;
-        new_data = 0;
-        sei();
+    if(!new_data)
+        return;
 
-        if(local_period != 0)
-        {
-           frequency = 100000.0f / local_period;
-           velocidad = frequency * FACTOR_KMH;
-        }
-}
+    uint16_t local_period;
 
+    cli();
+    local_period = period;
+    new_data = 0;
+    sei();
 
-static void serial_lora_init(uint8_t detailed)
-{
-    lora_init();
-    if(detailed)
-        lora_show_config();
-}
-
-// ======================================================
-// OLED SSD1306
-// ======================================================
-
-// Imprime el estado serie de un nodo remoto LoRa.
-static void print_ext_status(uint8_t index, uint8_t numbered)
-{
-    lora_print_ext_status(index, numbered);
+    if(local_period != 0)
+        velocidad = (100000.0f * FACTOR_KMH) / local_period;
 }
 
 // ======================================================
@@ -224,23 +203,7 @@ static void print_ext_status(uint8_t index, uint8_t numbered)
 
 int main(void)
 {
-    static serial_command_context_t serial_context;
-
-    serial_context.rain_count = &rain_count;
-    serial_context.rain_rate_mm_h = &rain_rate_mm_h;
-    serial_context.wind_speed = &velocidad;
-    serial_context.current_temp = &current_temp;
-    serial_context.bme_temp = &bme_temp;
-    serial_context.bme_hum = &bme_hum;
-    serial_context.bme_press = &bme_press;
-    serial_context.bme_present = &bme_present;
-    serial_context.next_view_mode = display_next_view_mode;
-    serial_context.mcp_reserved_pin = 7;
-    serial_context.print_ext_status = print_ext_status;
-    serial_context.lora_init = serial_lora_init;
-    serial_context.lora_probe = lora_probe;
-    serial_commands_init(&serial_context);
-
+    io_init();
     uart_init();
     timer1_init();
     timer0_init();

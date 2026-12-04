@@ -35,6 +35,11 @@ uint32_t sched_get_tick(void)
     return now;
 }
 
+uint32_t sched_get_tick_isr(void)
+{
+    return tick_count;
+}
+
 void sched_init(const sched_task_t *task_list, uint32_t *next_run, uint8_t count)
 {
     uint8_t i;
