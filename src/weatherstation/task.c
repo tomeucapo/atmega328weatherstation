@@ -135,37 +135,52 @@ static void task_sensors(void)
         last_sample = now;
         if(sample == DS18B20_ERROR_TEMP && remote >= 0)
             sample = lora_get_node((uint8_t)remote)->temp_x10 / 10.0f;
-        if(sample == DS18B20_ERROR_TEMP && bme_present && bme_temp > -50.0f)
+        if(sample == DS18B20_ERROR_TEMP && bme_present && bme_data_valid)
             sample = bme_temp;
         display_add_temp_sample(sample);
     }
 }
 
 // Escribe una lectura periodica en EEPROM y la agrega al predictor.
+// - Presion: prioriza el BME280 local (resolucion 0.1 hPa y sin saltos por
+//   desnivel o cortes de enlace respecto al nodo de la finca); fallback al remoto.
+// - Humedad: prioriza el nodo remoto (unico sensor de humedad exterior en la
+//   finca); fallback al BME280 local interior.
+// - Temperatura: prioriza exterior (promedio DS18B20 + nodo remoto si ambos
+//   estan disponibles, o el que este activo); fallback al BME280 interior.
 static void task_log(void)
 {
     uint32_t rain;
-    float tlog = current_temp;
+    float tlog = DS18B20_ERROR_TEMP;
     float hlog = 0.0f;
     float plog = 0.0f;
     int8_t remote = preferred_ext_node();
+    const lora_remote_data_t *node = (remote >= 0) ?
+                                     lora_get_node((uint8_t)remote) : 0;
+    uint8_t local_bme_ok = (bme_present && bme_data_valid);
     datalogger_record_t record;
 
-    if(remote >= 0)
-    {
-        const lora_remote_data_t *node = lora_get_node((uint8_t)remote);
+    // 1. Temperatura exterior: DS18B20 base + nodo remoto finca
+    if(current_temp != DS18B20_ERROR_TEMP && node)
+        tlog = (current_temp + (node->temp_x10 / 10.0f)) * 0.5f;
+    else if(current_temp != DS18B20_ERROR_TEMP)
+        tlog = current_temp;
+    else if(node)
+        tlog = node->temp_x10 / 10.0f;
+    else if(local_bme_ok)
+        tlog = bme_temp;
+
+    // 2. Humedad exterior: prioriza el nodo remoto de la finca
+    if(node)
         hlog = node->hum_x10 / 10.0f;
-        plog = node->press_hpa;
-        if(tlog == DS18B20_ERROR_TEMP)
-            tlog = node->temp_x10 / 10.0f;
-    }
-    else if(bme_present)
-    {
+    else if(local_bme_ok)
         hlog = bme_hum;
+
+    // 3. Presion barometrica: prioriza el BME280 local (0.1 hPa, continuo)
+    if(local_bme_ok)
         plog = bme_press;
-        if(tlog == DS18B20_ERROR_TEMP && bme_temp > -50.0f)
-            tlog = bme_temp;
-    }
+    else if(node)
+        plog = node->press_hpa;
 
     cli();
     rain = rain_count;
@@ -175,7 +190,7 @@ static void task_log(void)
                      rain, &record);
     pred_add_sample(record.temp_x10,
                     record.hum_x10,
-                    (uint16_t)record.press_x10,
+                    record.press_x10,
                     (int16_t)record.wind_x10);
 }
 
@@ -232,10 +247,16 @@ static const sched_task_t task_list[] PROGMEM = {
     { task_log,          60000,  3000 }
 };
 
-static uint32_t task_next_run[sizeof(task_list) / sizeof(task_list[0])];
+#define TASK_COUNT (uint8_t)(sizeof(task_list) / sizeof(task_list[0]))
+
+static uint32_t task_next_run[TASK_COUNT];
 
 void task_init(void)
 {
-    sched_init(task_list, task_next_run,
-               (uint8_t)(sizeof(task_list) / sizeof(task_list[0])));
+    sched_init(task_list, task_next_run, TASK_COUNT);
+}
+
+void sched_manage(void)
+{
+    sched_manage_tasks(task_list, task_next_run, TASK_COUNT);
 }

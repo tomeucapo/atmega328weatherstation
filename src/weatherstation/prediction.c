@@ -13,6 +13,8 @@ static pred_sample_t hist[PRED_HIST];
 static uint8_t hist_head = 0;
 static uint8_t hist_count = 0;
 
+extern float rain_rate_mm_h;
+
 static void copy_P(char *out, uint16_t len, const char *src)
 {
     if(len == 0)
@@ -86,6 +88,12 @@ const char *pred_forecast_P(void)
     float dp_now = pred_dewpoint(temp_now, hum_now / 10.0f);
 
     // Zambretti-like simplified logic (valores escalados x10)
+    if(rain_rate_mm_h > 0.0f)
+    {
+        if(dpress_x10 < -5 || wind_now > 250)
+            return PSTR("PRED: LLUVIA + EMPEORANDO");
+        return PSTR("PRED: LLOVIENDO ACTUALMENTE");
+    }
     if(press_now < 10050 && dpress_x10 < -10 && hum_now > 800)
         return PSTR("PRED: LLUVIA PROBABLE/INMINENTE");
     if(dpress_x10 < -15 && hum_now > 750)

@@ -113,14 +113,14 @@ The master UART is 9600 baud, 8N1 on PD0/PD1, exposed through the onboard FT232.
 | `GET REMOTE 1 BME`, `GET REMOTE 2 BME` | Read the selected remote LoRa node status | `EXT<n>_LINK=OK/NO`, `EXT<n>_AGE=...`, `EXT<n>_TEMP=...`, `EXT<n>_HUM=...`, `EXT<n>_PRESS=...`, `EXT<n>_BATTERY=...`, `EXT<n>_SEQ=...`, `EXT_BAD=...` |
 | `RESET RAIN` | Reset the rain-tip counter | `RAIN RESET OK` |
 | `DUMP` | Dump logged EEPROM records in chronological order | `LOG_COUNT=...`, `LOG <HH:MM:SS> ...`, `LOG_END` |
-| `VIEW` | Cycle OLED view (`TEXT` → `EXT1` → `GRAPH`) | `VIEW=TEXT`, `VIEW=EXT1`, or `VIEW=GRAPH` |
+| `VIEW` | Cycle OLED view (`TEXT` → `BME` → `EXT1` → `GRAPH` → `FORECAST`) | `VIEW=TEXT`, `VIEW=BME`, `VIEW=EXT1`, `VIEW=GRAPH`, or `VIEW=FORECAST` |
 | `SET MCP ON <pin>`, `SET MCP OFF <pin>` | Set an MCP23017 output; use `0`–`6`, `A0`–`A6` or `B0`–`B7` (port A is the default; `A7` is reserved for the button) | `MCP_ON=A0` / `MCP_OFF=B3` |
 | `LORA INIT [DETAIL]` | Re-initialize the local SX127x radio (optionally printing SPI/modem registers) | `LORA_INIT_STATUS=OK/FAIL`, `SX127X_VERSION=0x...` |
 | `LORA PROBE` | Read the SX127x `RegVersion` register (`0x42`) | `LORA_PROBE_VERSION=0x... STATUS=OK/FAIL` |
 
 Unrecognized commands or invalid arguments reply with `ERR`.
 
-The OLED cycles through three views (via the `VIEW` command or the button on MCP23017 `GPA7`): main local summary (wind, rain rate, exterior DS18B20 and indoor BME280 temperatures, uptime), remote node 1 telemetry, and a 64-sample temperature history graph. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
+The OLED cycles through five views (via the `VIEW` command or the button on MCP23017 `GPA7`): main local summary (wind, rain rate, exterior DS18B20 and indoor BME280 temperatures, uptime), local BME280 node (`TEMP`, `HUM`, `PRES`), remote node 1 telemetry, a 64-sample temperature history graph, and the weather forecast screen. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
 
 ## Repository layout
 

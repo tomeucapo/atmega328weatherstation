@@ -10,6 +10,7 @@
 #include <util/delay.h>
 #include "ds18b20.h"
 #include "bme280.h"
+#include "prediction.h"
 #include "ssd1306.h"
 #include "uart.h"
 #include "lora.h"
@@ -18,6 +19,8 @@
 extern float velocidad;
 extern float current_temp;
 extern float bme_temp;
+extern float bme_hum;
+extern float bme_press;
 extern uint8_t bme_present;
 extern uint8_t bme_data_valid;
 extern float rain_rate_mm_h;
@@ -159,6 +162,24 @@ static void update_graph(void)
     ssd1306_update();
 }
 
+static void draw_bme_rows(float temp, float hum, float press, char *value)
+{
+    dtostrf(temp, 5, 1, value);
+    strcat_P(value, PSTR(" C"));
+    ssd1306_draw_string_P(2, 0, PSTR("TEMP"));
+    ssd1306_draw_string(2, 76, value);
+
+    dtostrf(hum, 5, 1, value);
+    strcat_P(value, PSTR(" %"));
+    ssd1306_draw_string_P(3, 0, PSTR("HUM"));
+    ssd1306_draw_string(3, 76, value);
+
+    dtostrf(press, 6, 1, value);
+    strcat_P(value, PSTR(" hPa"));
+    ssd1306_draw_string_P(4, 0, PSTR("PRES"));
+    ssd1306_draw_string(4, 64, value);
+}
+
 static void update_remote(uint32_t now_ms)
 {
     char value[16];
@@ -173,20 +194,8 @@ static void update_remote(uint32_t now_ms)
         return;
     }
 
-    dtostrf(n->temp_x10 / 10.0f, 5, 1, value);
-    strcat_P(value, PSTR(" C"));
-    ssd1306_draw_string_P(2, 0, PSTR("TEMP"));
-    ssd1306_draw_string(2, 76, value);
-
-    dtostrf(n->hum_x10 / 10.0f, 5, 1, value);
-    strcat_P(value, PSTR(" %"));
-    ssd1306_draw_string_P(3, 0, PSTR("HUM"));
-    ssd1306_draw_string(3, 76, value);
-
-    utoa(n->press_hpa, value, 10);
-    strcat_P(value, PSTR(".0 hPa"));
-    ssd1306_draw_string_P(4, 0, PSTR("PRES"));
-    ssd1306_draw_string(4, 64, value);
+    draw_bme_rows(n->temp_x10 / 10.0f, n->hum_x10 / 10.0f,
+                  (float)n->press_hpa, value);
 
     if(n->battery_mv)
     {
@@ -210,6 +219,68 @@ static void update_remote(uint32_t now_ms)
     strcat_P(value, PSTR(" s"));
     ssd1306_draw_string_P(6, 0, PSTR("EDAD"));
     ssd1306_draw_string(6, 76, value);
+    ssd1306_update();
+}
+
+static void update_local_bme(void)
+{
+    char value[16];
+
+    ssd1306_clear();
+    ssd1306_draw_string_centered_P(0, PSTR("NODO LOCAL"));
+    if(!bme_present || !bme_data_valid)
+    {
+        ssd1306_draw_string_centered_P(3, PSTR("SIN DATOS"));
+        ssd1306_update();
+        return;
+    }
+
+    draw_bme_rows(bme_temp, bme_hum, bme_press, value);
+    ssd1306_update();
+}
+
+static void update_forecast(void)
+{
+    const char *p = pred_forecast_P();
+    char line[22];
+    uint8_t page = 3;
+
+    ssd1306_clear();
+    ssd1306_draw_string_centered_P(0, PSTR("PREVISION"));
+
+    // Salta el prefijo "PRED: "
+    p += 6;
+
+    // Parte el texto en lineas centradas de hasta 21 caracteres
+    while(pgm_read_byte(p) != '\0' && page < 7)
+    {
+        uint8_t len = 0;
+        uint8_t last_space = 0;
+        char c;
+
+        while((c = (char)pgm_read_byte(p)) == ' ')
+            p++;
+
+        while(len < 21 && (c = (char)pgm_read_byte(p + len)) != '\0')
+        {
+            line[len] = c;
+            if(c == ' ')
+                last_space = len;
+            len++;
+        }
+
+        if(pgm_read_byte(p + len) != '\0' &&
+           pgm_read_byte(p + len) != ' ' &&
+           last_space > 0)
+        {
+            len = last_space;
+        }
+
+        line[len] = '\0';
+        ssd1306_draw_string_centered(page++, line);
+        p += len;
+    }
+
     ssd1306_update();
 }
 
@@ -276,16 +347,20 @@ void display_show_welcome(void)
 void display_show(uint32_t now_ms)
 {
     if(current_view_mode == 1)
-        update_remote(now_ms);
+        update_local_bme();
     else if(current_view_mode == 2)
+        update_remote(now_ms);
+    else if(current_view_mode == 3)
         update_graph();
+    else if(current_view_mode == 4)
+        update_forecast();
     else
         update_main(now_ms);
 }
 
 void display_set_view_mode(uint8_t view_mode)
 {
-    current_view_mode = (uint8_t)(view_mode % 3);
+    current_view_mode = (uint8_t)(view_mode % 5);
 }
 
 uint8_t display_get_view_mode(void)

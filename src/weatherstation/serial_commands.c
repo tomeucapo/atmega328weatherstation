@@ -257,19 +257,10 @@ static void handle_command(char *command)
         {
             char *node = next_token(&cursor);
             param = next_token(&cursor);
-            if(token_is_P(node, PSTR("1")) && token_is_P(param, PSTR("BME")))
+            if(node && (node[0] == '1' || node[0] == '2') && node[1] == '\0' &&
+               token_is_P(param, PSTR("BME")) && next_token(&cursor) == NULL)
             {
-                if(next_token(&cursor) == NULL)
-                    lora_print_ext_status(0, 1);
-                else
-                    uart_tx_string_P(PSTR("ERR\r\n"));
-            }
-            else if(token_is_P(node, PSTR("2")) && token_is_P(param, PSTR("BME")))
-            {
-                if(next_token(&cursor) == NULL)
-                    lora_print_ext_status(1, 1);
-                else
-                    uart_tx_string_P(PSTR("ERR\r\n"));
+                lora_print_ext_status((uint8_t)(node[0] - '1'), 1);
             }
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));
@@ -300,12 +291,17 @@ static void handle_command(char *command)
     else if(token_is_P(verb, PSTR("VIEW")) && next_token(&cursor) == NULL)
     {
         uint8_t view_mode = display_next_view_mode();
+        display_update_if_idle();
         if(view_mode == 0)
             uart_tx_string_P(PSTR("VIEW=TEXT\r\n"));
         else if(view_mode == 1)
+            uart_tx_string_P(PSTR("VIEW=BME\r\n"));
+        else if(view_mode == 2)
             uart_tx_string_P(PSTR("VIEW=EXT1\r\n"));
-        else
+        else if(view_mode == 3)
             uart_tx_string_P(PSTR("VIEW=GRAPH\r\n"));
+        else
+            uart_tx_string_P(PSTR("VIEW=FORECAST\r\n"));
     }
     else if(token_is_P(verb, PSTR("LORA")))
     {

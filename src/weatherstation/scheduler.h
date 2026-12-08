@@ -27,5 +27,6 @@ uint32_t sched_get_tick_isr(void);
 
 // Ejecuta las tareas que les toque (llamar desde el bucle principal).
 void sched_manage(void);
+void sched_manage_tasks(const sched_task_t *tasks, uint32_t *next_run, uint8_t count);
 
 #endif
