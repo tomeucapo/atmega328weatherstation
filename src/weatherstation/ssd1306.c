@@ -276,6 +276,25 @@ void ssd1306_draw_string_centered_P(uint8_t page, const char *s)
     ssd1306_draw_string_P(page, (SSD1306_WIDTH - width) / 2, s);
 }
 
+void ssd1306_draw_bitmap_P(uint8_t page, uint8_t col,
+                           uint8_t width, uint8_t pages,
+                           const uint8_t *bmp)
+{
+    for(uint8_t p = 0; p < pages; p++)
+    {
+        if(page + p >= SSD1306_PAGES)
+            break;
+
+        uint8_t *dst = &ssd1306_buffer[(page + p) * SSD1306_WIDTH + col];
+
+        for(uint8_t x = 0; x < width; x++)
+        {
+            if(col + x < SSD1306_WIDTH)
+                dst[x] = pgm_read_byte(&bmp[p * width + x]);
+        }
+    }
+}
+
 void ssd1306_update(void)
 {
     for(uint8_t page = 0; page < SSD1306_PAGES; page++)
