@@ -136,21 +136,29 @@ static uint8_t ssd1306_cmd(uint8_t cmd)
     return 1;
 }
 
-// Selecciona la pagina y vuelve a la columna 0 (modo paginado)
+// Selecciona la pagina y vuelve a la columna 0 (modo paginado) en una sola transaccion I2C
 static uint8_t ssd1306_set_page(uint8_t page)
 {
-    uint8_t ok = 1;
+    if(twi_start())
+        return 0;
 
-    ok &= ssd1306_cmd(0xB0 | (page & 0x07));
-    ok &= ssd1306_cmd(0x00);
-    ok &= ssd1306_cmd(0x10);
+    if(twi_write_byte(SSD1306_I2C_ADDR << 1) ||
+       twi_write_byte(SSD1306_COMMAND) ||
+       twi_write_byte(0xB0 | (page & 0x07)) ||
+       twi_write_byte(0x00) ||
+       twi_write_byte(0x10))
+    {
+        twi_stop();
+        return 0;
+    }
 
-    return ok;
+    twi_stop();
+    return 1;
 }
 
 void ssd1306_init(void)
 {
-    const uint8_t init_seq[] = {
+    static const uint8_t init_seq[] PROGMEM = {
         0xAE,       // display off
         0xD5, 0x80, // ratio oscilador
         0xA8, 0x3F, // multiplex 1/64
@@ -176,7 +184,7 @@ void ssd1306_init(void)
         uint8_t ok = 1;
 
         for(uint8_t i = 0; i < sizeof(init_seq); i++)
-            ok &= ssd1306_cmd(init_seq[i]);
+            ok &= ssd1306_cmd(pgm_read_byte(&init_seq[i]));
 
         if(ok)
             break;
@@ -268,16 +276,35 @@ void ssd1306_draw_string_centered_P(uint8_t page, const char *s)
     ssd1306_draw_string_P(page, (SSD1306_WIDTH - width) / 2, s);
 }
 
+void ssd1306_draw_bitmap_P(uint8_t page, uint8_t col,
+                           uint8_t width, uint8_t pages,
+                           const uint8_t *bmp)
+{
+    for(uint8_t p = 0; p < pages; p++)
+    {
+        if(page + p >= SSD1306_PAGES)
+            break;
+
+        uint8_t *dst = &ssd1306_buffer[(page + p) * SSD1306_WIDTH + col];
+
+        for(uint8_t x = 0; x < width; x++)
+        {
+            if(col + x < SSD1306_WIDTH)
+                dst[x] = pgm_read_byte(&bmp[p * width + x]);
+        }
+    }
+}
+
 void ssd1306_update(void)
 {
     for(uint8_t page = 0; page < SSD1306_PAGES; page++)
     {
         uint8_t *cur = &ssd1306_buffer[page * SSD1306_WIDTH];
-        uint16_t sum = 0;
+        uint16_t sum = 0x55AA;
         uint8_t ok;
 
         for(uint8_t i = 0; i < SSD1306_WIDTH; i++)
-            sum += cur[i];
+            sum = (uint16_t)(((sum << 5) + sum) ^ cur[i]);
 
         if(sum == ssd1306_checksum[page])
             continue;

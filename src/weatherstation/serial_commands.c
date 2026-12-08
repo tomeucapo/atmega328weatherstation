@@ -4,16 +4,26 @@
 #include <string.h>
 #include <stdint.h>
 #include "ds18b20.h"
-#include "eeprom.h"
+#include "datalogger.h"
+#include "display.h"
+#include "lora.h"
 #include "mcp23017.h"
 #include "prediction.h"
 #include "serial_commands.h"
 #include "uart.h"
 
 #define RAIN_MM_PER_TIP 0.3f
-#define RX_BUFFER_SIZE 64
+#define RX_BUFFER_SIZE 32
+#define MCP_RESERVED_PIN 7
 
-static const serial_command_context_t *command_context;
+extern volatile uint32_t rain_count;
+extern float rain_rate_mm_h;
+extern float velocidad;
+extern float current_temp;
+extern float bme_temp;
+extern float bme_hum;
+extern float bme_press;
+extern uint8_t bme_present;
 
 static char *next_token(char **input)
 {
@@ -32,9 +42,9 @@ static char *next_token(char **input)
     return token;
 }
 
-static uint8_t token_is(const char *token, const char *expected)
+static uint8_t token_is_P(const char *token, PGM_P expected)
 {
-    return token && strcmp(token, expected) == 0;
+    return token && strcmp_P(token, expected) == 0;
 }
 
 static void print_help(void)
@@ -54,11 +64,6 @@ static void print_help(void)
         "  SET MCP ON <pin> | SET MCP OFF <pin>\r\n"
         "  LORA INIT [DETAIL] | LORA PROBE\r\n"
         "Pin MCP: A0-A7 o B0-B7; puerto A por defecto.\r\n"));
-}
-
-void serial_commands_init(const serial_command_context_t *context)
-{
-    command_context = context;
 }
 
 static uint8_t parse_mcp_pin(const char *s, uint8_t *pin)
@@ -92,7 +97,6 @@ static uint8_t parse_mcp_pin(const char *s, uint8_t *pin)
 // Puerto por defecto A; el pin del pulsador esta reservado.
 static void handle_mcp_cmd(const char *arg, uint8_t value)
 {
-    char buffer[8];
     char port;
     uint8_t pin;
 
@@ -113,7 +117,7 @@ static void handle_mcp_cmd(const char *arg, uint8_t value)
     }
 
     if(!parse_mcp_pin(arg, &pin) ||
-       (port == 'A' && pin == command_context->mcp_reserved_pin))
+       (port == 'A' && pin == MCP_RESERVED_PIN))
     {
         uart_tx_string_P(PSTR("ERR\r\n"));
         return;
@@ -127,39 +131,35 @@ static void handle_mcp_cmd(const char *arg, uint8_t value)
     else
         uart_tx_string_P(PSTR("MCP_OFF="));
 
-    buffer[0] = port;
-    buffer[1] = 0;
-    uart_tx_string(buffer);
-
-    utoa(pin, buffer, 10);
-    uart_tx_string(buffer);
+    uart_tx_char(port);
+    uart_tx_char((char)('0' + pin));
     uart_tx_string_P(PSTR("\r\n"));
 }
 
 static void handle_command(char *command)
 {
-    // Mantenerlo estatico evita sumar 32 B al pico de uso de pila en AVR.
-    static char buffer[32];
+    // Mantenerlo estatico evita sumar 16 B al pico de uso de pila en AVR.
+    static char buffer[16];
     char *cursor = command;
     char *verb = next_token(&cursor);
     char *scope;
     char *param;
 
-    if(token_is(verb, "HELP") && next_token(&cursor) == NULL)
+    if(token_is_P(verb, PSTR("HELP")) && next_token(&cursor) == NULL)
     {
         print_help();
     }
-    else if(token_is(verb, "GET"))
+    else if(token_is_P(verb, PSTR("GET")))
     {
         scope = next_token(&cursor);
-        if(token_is(scope, "LOCAL"))
+        if(token_is_P(scope, PSTR("LOCAL")))
         {
             param = next_token(&cursor);
-            if(token_is(param, "WIND"))
+            if(token_is_P(param, PSTR("WIND")))
             {
                 if(next_token(&cursor) == NULL)
                 {
-                    dtostrf(*command_context->wind_speed, 6, 3, buffer);
+                    dtostrf(velocidad, 6, 3, buffer);
                     uart_tx_string_P(PSTR("WIND SPEED="));
                     uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" km/h\r\n"));
@@ -167,7 +167,7 @@ static void handle_command(char *command)
                 else
                     uart_tx_string_P(PSTR("ERR\r\n"));
             }
-            else if(token_is(param, "RAIN"))
+            else if(token_is_P(param, PSTR("RAIN")))
             {
                 uint32_t count;
                 float mm;
@@ -178,104 +178,89 @@ static void handle_command(char *command)
                     return;
                 }
                 cli();
-                count = *command_context->rain_count;
+                count = rain_count;
                 SREG = saved_sreg;
                 mm = count * RAIN_MM_PER_TIP;
 
                 uart_tx_string_P(PSTR("RAIN_COUNT="));
-                ultoa(count, buffer, 10);
-                uart_tx_string(buffer);
+                uart_tx_uint32(count);
                 uart_tx_string_P(PSTR("\r\nRAIN_MM="));
                 dtostrf(mm, 6, 2, buffer);
                 uart_tx_string(buffer);
                 uart_tx_string_P(PSTR("\r\nRAIN_RATE="));
-                dtostrf(*command_context->rain_rate_mm_h, 6, 2, buffer);
+                dtostrf(rain_rate_mm_h, 6, 2, buffer);
                 uart_tx_string(buffer);
                 uart_tx_string_P(PSTR(" mm/h\r\n"));
             }
-            else if(token_is(param, "DS18B20"))
+            else if(token_is_P(param, PSTR("DS18B20")))
             {
                 if(next_token(&cursor) != NULL)
                 {
                     uart_tx_string_P(PSTR("ERR\r\n"));
                     return;
                 }
-                float temp = ds18b20_get_temp();
-                if(temp == DS18B20_ERROR_TEMP)
+                if(current_temp == DS18B20_ERROR_TEMP)
                     uart_tx_string_P(PSTR("TEMP_ERR\r\n"));
                 else
                 {
                     uart_tx_string_P(PSTR("TEMP="));
-                    dtostrf(temp, 6, 3, buffer);
+                    dtostrf(current_temp, 6, 3, buffer);
                     uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" C\r\n"));
                 }
             }
-            else if(token_is(param, "BME"))
+            else if(token_is_P(param, PSTR("BME")))
             {
                 if(next_token(&cursor) != NULL)
                 {
                     uart_tx_string_P(PSTR("ERR\r\n"));
                     return;
                 }
-                if(!*command_context->bme_present)
+                if(!bme_present)
                     uart_tx_string_P(PSTR("BME280_NOT_FOUND\r\n"));
                 else
                 {
-                    char pb[16];
                     float dp;
                     uart_tx_string_P(PSTR("BME_TEMP="));
-                    dtostrf(*command_context->bme_temp, 6, 2, pb);
-                    uart_tx_string(pb);
+                    dtostrf(bme_temp, 6, 2, buffer);
+                    uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" C\r\nBME_HUM="));
-                    dtostrf(*command_context->bme_hum, 5, 1, pb);
-                    uart_tx_string(pb);
+                    dtostrf(bme_hum, 5, 1, buffer);
+                    uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" %RH\r\nBME_PRESS="));
-                    dtostrf(*command_context->bme_press, 7, 2, pb);
-                    uart_tx_string(pb);
+                    dtostrf(bme_press, 7, 2, buffer);
+                    uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" hPa\r\n"));
-                    dp = pred_dewpoint(*command_context->bme_temp > -50 ?
-                                       *command_context->bme_temp :
-                                       *command_context->current_temp,
-                                       *command_context->bme_hum);
+                    dp = pred_dewpoint(bme_temp > -50.0f ?
+                                       bme_temp : current_temp,
+                                       bme_hum);
                     uart_tx_string_P(PSTR("DEWPOINT="));
-                    dtostrf(dp, 6, 2, pb);
-                    uart_tx_string(pb);
+                    dtostrf(dp, 6, 2, buffer);
+                    uart_tx_string(buffer);
                     uart_tx_string_P(PSTR(" C\r\n"));
                 }
             }
-            else if(token_is(param, "FORECAST"))
+            else if(token_is_P(param, PSTR("FORECAST")))
             {
                 if(next_token(&cursor) != NULL)
                 {
                     uart_tx_string_P(PSTR("ERR\r\n"));
                     return;
                 }
-                char fbuf[48];
-                pred_forecast(fbuf, sizeof(fbuf));
-                uart_tx_string(fbuf);
+                uart_tx_string_P(pred_forecast_P());
                 uart_tx_string_P(PSTR("\r\n"));
             }
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));
         }
-        else if(token_is(scope, "REMOTE"))
+        else if(token_is_P(scope, PSTR("REMOTE")))
         {
             char *node = next_token(&cursor);
             param = next_token(&cursor);
-            if(token_is(node, "1") && token_is(param, "BME"))
+            if(node && (node[0] == '1' || node[0] == '2') && node[1] == '\0' &&
+               token_is_P(param, PSTR("BME")) && next_token(&cursor) == NULL)
             {
-                if(next_token(&cursor) == NULL)
-                    command_context->print_ext_status(0, 1);
-                else
-                    uart_tx_string_P(PSTR("ERR\r\n"));
-            }
-            else if(token_is(node, "2") && token_is(param, "BME"))
-            {
-                if(next_token(&cursor) == NULL)
-                    command_context->print_ext_status(1, 1);
-                else
-                    uart_tx_string_P(PSTR("ERR\r\n"));
+                lora_print_ext_status((uint8_t)(node[0] - '1'), 1);
             }
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));
@@ -285,57 +270,64 @@ static void handle_command(char *command)
             uart_tx_string_P(PSTR("ERR\r\n"));
         }
     }
-    else if(token_is(verb, "RESET"))
+    else if(token_is_P(verb, PSTR("RESET")))
     {
         param = next_token(&cursor);
-        if(token_is(param, "RAIN") && next_token(&cursor) == NULL)
+        if(token_is_P(param, PSTR("RAIN")) && next_token(&cursor) == NULL)
         {
             uint8_t saved_sreg = SREG;
             cli();
-            *command_context->rain_count = 0;
+            rain_count = 0;
             SREG = saved_sreg;
             uart_tx_string_P(PSTR("RAIN RESET OK\r\n"));
         }
         else
             uart_tx_string_P(PSTR("ERR\r\n"));
     }
-    else if(token_is(verb, "DUMP") && next_token(&cursor) == NULL)
+    else if(token_is_P(verb, PSTR("DUMP")) && next_token(&cursor) == NULL)
     {
-        eeprom_dump();
+        datalogger_dump();
     }
-    else if(token_is(verb, "VIEW") && next_token(&cursor) == NULL)
+    else if(token_is_P(verb, PSTR("VIEW")) && next_token(&cursor) == NULL)
     {
-        *command_context->view_mode =
-            (uint8_t)((*command_context->view_mode + 1) % 3);
-        if(*command_context->view_mode == 0)
+        uint8_t view_mode = display_next_view_mode();
+        display_update_if_idle();
+        if(view_mode == 0)
             uart_tx_string_P(PSTR("VIEW=TEXT\r\n"));
-        else if(*command_context->view_mode == 1)
+        else if(view_mode == 1)
+            uart_tx_string_P(PSTR("VIEW=BME\r\n"));
+        else if(view_mode == 2)
             uart_tx_string_P(PSTR("VIEW=EXT1\r\n"));
-        else
+        else if(view_mode == 3)
             uart_tx_string_P(PSTR("VIEW=GRAPH\r\n"));
+        else
+            uart_tx_string_P(PSTR("VIEW=FORECAST\r\n"));
     }
-    else if(token_is(verb, "LORA"))
+    else if(token_is_P(verb, PSTR("LORA")))
     {
         char *action = next_token(&cursor);
-        if(token_is(action, "INIT"))
+        if(token_is_P(action, PSTR("INIT")))
         {
             char *detail = next_token(&cursor);
             if(detail == NULL)
-                command_context->lora_init("LORA INIT");
-            else if(token_is(detail, "DETAIL") && next_token(&cursor) == NULL)
-                command_context->lora_init("LORA INIT DETAIL");
+                lora_init();
+            else if(token_is_P(detail, PSTR("DETAIL")) && next_token(&cursor) == NULL)
+            {
+                lora_init();
+                lora_show_config();
+            }
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));
         }
-        else if(token_is(action, "PROBE") && next_token(&cursor) == NULL)
-            command_context->lora_init("LORA PROBE");
+        else if(token_is_P(action, PSTR("PROBE")) && next_token(&cursor) == NULL)
+            lora_probe();
         else
             uart_tx_string_P(PSTR("ERR\r\n"));
     }
-    else if(token_is(verb, "SET"))
+    else if(token_is_P(verb, PSTR("SET")))
     {
         char *target = next_token(&cursor);
-        if(token_is(target, "MCP"))
+        if(token_is_P(target, PSTR("MCP")))
         {
             char *action = next_token(&cursor);
             char *pin = next_token(&cursor);
@@ -344,9 +336,9 @@ static void handle_command(char *command)
                 uart_tx_string_P(PSTR("ERR\r\n"));
                 return;
             }
-            if(token_is(action, "ON"))
+            if(token_is_P(action, PSTR("ON")))
                 handle_mcp_cmd(pin, 1);
-            else if(token_is(action, "OFF"))
+            else if(token_is_P(action, PSTR("OFF")))
                 handle_mcp_cmd(pin, 0);
             else
                 uart_tx_string_P(PSTR("ERR\r\n"));

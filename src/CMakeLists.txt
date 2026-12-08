@@ -33,11 +33,14 @@ add_compile_options(
     -DF_CPU=${F_CPU}
     -Os
     -Wall
+    -ffunction-sections
+    -fdata-sections
     -std=gnu11
 )
 
 add_link_options(
     -mmcu=${MCU}
+    -Wl,--gc-sections
 )
 
 # ==============================

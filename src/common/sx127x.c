@@ -225,8 +225,6 @@ void sx127x_set_rf_enabled(uint8_t enabled)
 
 uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 {
-    uint8_t irq_flags;
-
     if(!sx127x_rf_enabled || len > SX127X_MAX_PAYLOAD)
         return 0;
 
@@ -240,16 +238,17 @@ uint8_t sx127x_send(const uint8_t *data, uint8_t len)
 
     for(uint16_t timeout = 0; timeout < 3000; timeout++)
     {
-        irq_flags = sx127x_read_reg(REG_IRQ_FLAGS);
-        if(irq_flags & IRQ_TX_DONE)
+        if((SX127X_DIO0_PIN & (1 << SX127X_DIO0_BIT)) ||
+           (sx127x_read_reg(REG_IRQ_FLAGS) & IRQ_TX_DONE))
         {
             sx127x_write_reg(REG_IRQ_FLAGS, 0xFF);
-            sx127x_set_rx();
+            sx127x_standby();
             return 1;
         }
         _delay_ms(1);
     }
 
+    sx127x_standby();
     return 0;
 }
 

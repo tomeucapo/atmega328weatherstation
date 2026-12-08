@@ -48,22 +48,28 @@ void ds18b20_init(void)
     ds18b20_spi_resume(spi_was_enabled);
 }
 
-float ds18b20_get_temp(void)
+uint8_t ds18b20_start_conversion(void)
 {
-    uint8_t low, high;
-    int16_t raw;
     uint8_t spi_was_enabled = ds18b20_spi_suspend();
 
     if(onewire_reset() != 0)
     {
         ds18b20_spi_resume(spi_was_enabled);
-        return DS18B20_ERROR_TEMP;
+        return 0;
     }
 
     onewire_write_byte(0xCC); // Skip ROM
     onewire_write_byte(0x44); // Convert T
 
-    _delay_ms(DS18B20_CONV_MS);
+    ds18b20_spi_resume(spi_was_enabled);
+    return 1;
+}
+
+float ds18b20_read_temp(void)
+{
+    uint8_t low, high;
+    int16_t raw;
+    uint8_t spi_was_enabled = ds18b20_spi_suspend();
 
     if(onewire_reset() != 0)
     {

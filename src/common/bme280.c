@@ -31,18 +31,6 @@ static int8_t dig_H6;
 
 static int32_t t_fine;
 
-static uint8_t bme280_read_reg(uint8_t reg, uint8_t *data)
-{
-    if(twi_start()) return 1;
-    if(twi_write_byte((BME280_I2C_ADDR << 1) | 0)) { twi_stop(); return 1; }
-    if(twi_write_byte(reg)) { twi_stop(); return 1; }
-    if(twi_restart()) { twi_stop(); return 1; }
-    if(twi_write_byte((BME280_I2C_ADDR << 1) | 1)) { twi_stop(); return 1; }
-    if(twi_read_nack(data)) { twi_stop(); return 1; }
-    twi_stop();
-    return 0;
-}
-
 static uint8_t bme280_read_regs(uint8_t reg, uint8_t *data, uint8_t len)
 {
     if(twi_start()) return 1;
@@ -63,6 +51,11 @@ static uint8_t bme280_read_regs(uint8_t reg, uint8_t *data, uint8_t len)
     }
     twi_stop();
     return 0;
+}
+
+static uint8_t bme280_read_reg(uint8_t reg, uint8_t *data)
+{
+    return bme280_read_regs(reg, data, 1);
 }
 
 static uint8_t bme280_write_reg(uint8_t reg, uint8_t val)
@@ -140,20 +133,29 @@ static int32_t bme280_compensate_temp(int32_t adc_T)
 
 static uint32_t bme280_compensate_press(int32_t adc_P)
 {
-    int64_t var1, var2, p;
-    var1 = ((int64_t)t_fine) - 128000;
-    var2 = var1 * var1 * (int64_t)dig_P6;
-    var2 = var2 + ((var1 * (int64_t)dig_P5) << 17);
-    var2 = var2 + (((int64_t)dig_P4) << 35);
-    var1 = ((var1 * var1 * (int64_t)dig_P3) >> 8) + ((var1 * (int64_t)dig_P2) << 12);
-    var1 = (((((int64_t)1) << 47) + var1)) * ((int64_t)dig_P1) >> 33;
-    if(var1 == 0) return 0;
-    p = 1048576 - adc_P;
-    p = (((p << 31) - var2) * 3125) / var1;
-    var1 = (((int64_t)dig_P9) * (p >> 13) * (p >> 13)) >> 25;
-    var2 = (((int64_t)dig_P8) * p) >> 19;
-    p = ((p + var1 + var2) >> 8) + (((int64_t)dig_P7) << 4);
-    return (uint32_t)p;
+    int32_t var1, var2;
+    uint32_t p;
+
+    var1 = (t_fine >> 1) - 64000L;
+    var2 = (((var1 >> 2) * (var1 >> 2)) >> 11) * (int32_t)dig_P6;
+    var2 = var2 + ((var1 * (int32_t)dig_P5) << 1);
+    var2 = (var2 >> 2) + ((int32_t)dig_P4 << 16);
+    var1 = (((dig_P3 * (((var1 >> 2) * (var1 >> 2)) >> 13)) >> 3) +
+            (((int32_t)dig_P2 * var1) >> 1)) >> 18;
+    var1 = ((32768L + var1) * (int32_t)dig_P1) >> 15;
+    if(var1 == 0)
+        return 0;
+
+    p = ((uint32_t)(1048576L - adc_P) - (uint32_t)(var2 >> 12)) * 3125UL;
+    if(p < 0x80000000UL)
+        p = (p << 1) / (uint32_t)var1;
+    else
+        p = (p / (uint32_t)var1) * 2UL;
+
+    var1 = ((int32_t)dig_P9 * (int32_t)(((p >> 3) * (p >> 3)) >> 13)) >> 12;
+    var2 = ((int32_t)(p >> 2) * (int32_t)dig_P8) >> 13;
+    p = (uint32_t)((int32_t)p + ((var1 + var2 + dig_P7) >> 4));
+    return p;
 }
 
 static uint32_t bme280_compensate_hum(int32_t adc_H)
@@ -197,22 +199,11 @@ void bme280_sleep(void)
     bme280_write_reg(BME280_REG_CTRL_MEAS, 0x00);
 }
 
-// Dispara una conversion en modo forced y espera a que termine.
-uint8_t bme280_forced_read(bme280_data_t *data)
-{
-    bme280_write_reg(BME280_REG_CTRL_HUM, 0x01);
-    // temp x1, press x1, hum x1, modo forced (01)
-    bme280_write_reg(BME280_REG_CTRL_MEAS, 0x25);
-    _delay_ms(12);
-
-    return bme280_read(data);
-}
-
-uint8_t bme280_read(bme280_data_t *data)
+static uint8_t bme280_read_raw_comp(int32_t *out_T, uint32_t *out_P, uint32_t *out_H)
 {
     uint8_t buf[8];
     if(bme280_read_regs(BME280_REG_PRESS_MSB, buf, 8)) return 1;
-    
+
     int32_t adc_P = (int32_t)(((uint32_t)buf[0] << 12)
                             | ((uint32_t)buf[1] << 4)
                             | ((uint32_t)buf[2] >> 4));
@@ -220,16 +211,62 @@ uint8_t bme280_read(bme280_data_t *data)
                             | ((uint32_t)buf[4] << 4)
                             | ((uint32_t)buf[5] >> 4));
     int32_t adc_H = (int32_t)(((uint16_t)buf[6] << 8) | buf[7]);
-    
+
     int32_t T = bme280_compensate_temp(adc_T);
     if(T < -4000 || T > 8500) return 1;
 
-    uint32_t P = bme280_compensate_press(adc_P);
-    uint32_t H = bme280_compensate_hum(adc_H);
-    
+    *out_T = T;
+    *out_P = bme280_compensate_press(adc_P);
+    *out_H = bme280_compensate_hum(adc_H);
+    return 0;
+}
+
+static void bme280_trigger_forced(void)
+{
+    bme280_write_reg(BME280_REG_CTRL_HUM, 0x01);
+    // temp x1, press x1, hum x1, modo forced (01)
+    bme280_write_reg(BME280_REG_CTRL_MEAS, 0x25);
+    _delay_ms(12);
+}
+
+// Dispara una conversion en modo forced y espera a que termine.
+uint8_t bme280_forced_read(bme280_data_t *data)
+{
+    bme280_trigger_forced();
+    return bme280_read(data);
+}
+
+uint8_t bme280_forced_read_x10(int16_t *temp_x10, uint16_t *hum_x10,
+                               uint16_t *press_hpa)
+{
+    int32_t T;
+    uint32_t P, H;
+
+    bme280_trigger_forced();
+    if(bme280_read_raw_comp(&T, &P, &H))
+        return 1;
+
+    if(T >= 0)
+        *temp_x10 = (int16_t)((T + 5) / 10);
+    else
+        *temp_x10 = (int16_t)((T - 5) / 10);
+
+    *hum_x10 = (uint16_t)((H * 10UL + 512UL) >> 10);
+    *press_hpa = (uint16_t)((P + 50UL) / 100UL);
+    return 0;
+}
+
+uint8_t bme280_read(bme280_data_t *data)
+{
+    int32_t T;
+    uint32_t P, H;
+
+    if(bme280_read_raw_comp(&T, &P, &H))
+        return 1;
+
     data->temperature = T / 100.0f;
-    data->pressure = P / 256.0f / 100.0f; // hPa
+    data->pressure = P / 100.0f; // hPa
     data->humidity = H / 1024.0f;
-    
+
     return 0;
 }

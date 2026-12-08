@@ -40,7 +40,7 @@ The original trainer board includes an optocoupled input for pulse sensors, incl
 | PB3/PB4/PB5 | SPI MOSI/MISO/SCK for the LoRa module |
 | PC4/PC5 | I²C SDA/SCL, 100 kHz |
 | PD0/PD1 | UART RX/TX, shared with the onboard FT232 |
-| PD2/PD3 | LoRa chip select/reset |
+| PD3/PD4/PD5 | LoRa DIO0 / RESET / CS (NSS) |
 | PD6 | Status LED |
 
 The I²C bus is shared by the MCP23017 (`0x20`), SSD1306 (`0x3C`), EEPROM (`0x54`) and BME280 (`0x76`). PB2 is also the ATmega328P SPI `SS` pin, so the firmware suspends SPI while it communicates with the DS18B20 and restores SPI master mode afterward.
@@ -100,26 +100,31 @@ cmake --build src/lora_remote/build --target flash
 
 ## Master serial interface
 
-The master UART is 9600 baud, 8N1 on PD0/PD1, exposed through the onboard FT232. Commands are terminated by CR or LF.
+The master UART is 9600 baud, 8N1 on PD0/PD1, exposed through the onboard FT232. It provides an interactive prompt (`> `) with character echo; commands are terminated by CR or LF.
 
-| Command | Purpose |
-| --- | --- |
-| `@GET_ANEMO` | Read wind speed |
-| `@GET_RAIN` | Read rain-tip count and rainfall |
-| `@RESET_RAIN` | Reset the rain counter |
-| `@GET_TEMP` | Read the DS18B20 temperature |
-| `@GET_BME` | Read the latest indoor BME280 data |
-| `@GET_EXT` | Read remote node 1 status (alias for `@GET_EXT1`) |
-| `@GET_EXT1`, `@GET_EXT2` | Read the selected remote node status |
-| `@VIEW` | Toggle OLED text/graph view |
-| `@DUMP` | Dump logged EEPROM records |
-| `@FORECAST` | Print the current forecast |
-| `@MCP_ON <pin>`, `@MCP_OFF <pin>` | Set an MCP23017 output; use `A0`–`A6` or `B0`–`B7` (port A is the default) |
+| Command | Purpose | Typical response |
+| --- | --- | --- |
+| `HELP` | List available serial commands | Command summary |
+| `GET LOCAL WIND` | Read wind speed | `WIND SPEED=<v> km/h` |
+| `GET LOCAL RAIN` | Read rain-tip count, total rainfall and rain rate | `RAIN_COUNT=...`, `RAIN_MM=...`, `RAIN_RATE=... mm/h` |
+| `GET LOCAL DS18B20` | Read the exterior DS18B20 temperature | `TEMP=<v> C` or `TEMP_ERR` |
+| `GET LOCAL BME` | Read indoor BME280 data and calculated dew point | `BME_TEMP=...`, `BME_HUM=...`, `BME_PRESS=...`, `DEWPOINT=...` (or `BME280_NOT_FOUND`) |
+| `GET LOCAL FORECAST` | Print the current weather forecast | `PRED: ...` |
+| `GET REMOTE 1 BME`, `GET REMOTE 2 BME` | Read the selected remote LoRa node status | `EXT<n>_LINK=OK/NO`, `EXT<n>_AGE=...`, `EXT<n>_TEMP=...`, `EXT<n>_HUM=...`, `EXT<n>_PRESS=...`, `EXT<n>_BATTERY=...`, `EXT<n>_SEQ=...`, `EXT_BAD=...` |
+| `RESET RAIN` | Reset the rain-tip counter | `RAIN RESET OK` |
+| `DUMP` | Dump logged EEPROM records in chronological order | `LOG_COUNT=...`, `LOG <HH:MM:SS> ...`, `LOG_END` |
+| `VIEW` | Cycle OLED view (`TEXT` → `BME` → `EXT1` → `GRAPH` → `FORECAST`) | `VIEW=TEXT`, `VIEW=BME`, `VIEW=EXT1`, `VIEW=GRAPH`, or `VIEW=FORECAST` |
+| `SET MCP ON <pin>`, `SET MCP OFF <pin>` | Set an MCP23017 output; use `0`–`6`, `A0`–`A6` or `B0`–`B7` (port A is the default; `A7` is reserved for the button) | `MCP_ON=A0` / `MCP_OFF=B3` |
+| `LORA INIT [DETAIL]` | Re-initialize the local SX127x radio (optionally printing SPI/modem registers) | `LORA_INIT_STATUS=OK/FAIL`, `SX127X_VERSION=0x...` |
+| `LORA PROBE` | Read the SX127x `RegVersion` register (`0x42`) | `LORA_PROBE_VERSION=0x... STATUS=OK/FAIL` |
 
-The OLED text view shows both the exterior DS18B20 and indoor BME280 temperatures. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
+Unrecognized commands or invalid arguments reply with `ERR`.
+
+The OLED cycles through five views (via the `VIEW` command or the button on MCP23017 `GPA7`): main local summary (wind, rain rate, exterior DS18B20 and indoor BME280 temperatures, uptime), local BME280 node (`TEMP`, `HUM`, `PRES`), remote node 1 telemetry, a 64-sample temperature history graph, and the weather forecast screen. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
 
 ## Repository layout
 
-- `src/weatherstation/` — master firmware and shared sensor, display, I²C, SPI, EEPROM and LoRa drivers.
+- `src/weatherstation/` — master firmware (scheduler, tasks, serial CLI, OLED display, 1-Wire/DS18B20, MCP23017, EEPROM datalogger and forecast).
+- `src/common/` — shared drivers used by both master and remote (TWI/I²C, SPI, BME280, SX127x and LoRa frame protocol).
 - `src/lora_remote/` — battery-powered remote-node firmware.
 - `schematic/` — KiCad schematics and PCB designs for the master and LoRa nodes.

@@ -13,26 +13,7 @@ static pred_sample_t hist[PRED_HIST];
 static uint8_t hist_head = 0;
 static uint8_t hist_count = 0;
 
-static int16_t scaled_i16(float v)
-{
-    float s = v * 10.0f;
-
-    if(s >= 0.0f)
-        return (int16_t)(s + 0.5f);
-
-    return (int16_t)(s - 0.5f);
-}
-
-static uint16_t scaled_u16(float v)
-{
-    if(v <= 0.0f)
-        return 0;
-
-    if(v >= 6553.5f)
-        return 65535;
-
-    return (uint16_t)(v * 10.0f + 0.5f);
-}
+extern float rain_rate_mm_h;
 
 static void copy_P(char *out, uint16_t len, const char *src)
 {
@@ -50,15 +31,15 @@ void pred_init(void)
     memset(hist, 0, sizeof(hist));
 }
 
-void pred_add_sample(float temp, float hum, float press, float wind, float rain_mm)
+void pred_add_sample(int16_t temp_x10, uint16_t hum_x10,
+                     uint16_t press_x10, int16_t wind_x10)
 {
     uint8_t idx = hist_head;
 
-    hist[idx].temp_x10 = scaled_i16(temp);
-    hist[idx].hum_x10 = scaled_u16(hum);
-    hist[idx].press_hpa = scaled_u16(press);
-    hist[idx].wind_x10 = scaled_i16(wind);
-    hist[idx].rain_mm_x10 = scaled_u16(rain_mm);
+    hist[idx].temp_x10 = temp_x10;
+    hist[idx].hum_x10 = hum_x10;
+    hist[idx].press_x10 = press_x10;
+    hist[idx].wind_x10 = wind_x10;
 
     hist_head = (hist_head + 1) % PRED_HIST;
     if(hist_count < PRED_HIST)
@@ -89,69 +70,92 @@ float pred_heat_index(float temp, float hum)
     return HI;
 }
 
-void pred_forecast(char *out, uint16_t len)
+pred_state_t pred_get_state(void)
 {
     if(hist_count < 3)
-    {
-        copy_P(out, len, PSTR("PRED: INSUFICIENTES DATOS"));
-        return;
-    }
-    
+        return PRED_STATE_NO_DATA;
+
     // get last and older samples
     uint8_t last = (hist_head + PRED_HIST - 1) % PRED_HIST;
     uint8_t prev2 = (hist_head + PRED_HIST - 3) % PRED_HIST;
-    
-    float press_now = hist[last].press_hpa;
-    float press_p2 = hist[prev2].press_hpa;
-    
-    float dpress_total = press_now - press_p2;
-    
-    float hum_now = hist[last].hum_x10 / 10.0f;
-    float wind_now = hist[last].wind_x10 / 10.0f;
-    float dp_now = pred_dewpoint(hist[last].temp_x10 / 10.0f, hum_now);
+
+    uint16_t press_now = hist[last].press_x10;
+    int16_t dpress_x10 = (int16_t)press_now - (int16_t)hist[prev2].press_x10;
+
+    uint16_t hum_now = hist[last].hum_x10;
+    int16_t wind_now = hist[last].wind_x10;
     float temp_now = hist[last].temp_x10 / 10.0f;
-    
-    // Zambretti-like simplified logic
-    if(press_now < 1005.0f && dpress_total < -1.0f && hum_now > 80.0f)
+    float dp_now = pred_dewpoint(temp_now, hum_now / 10.0f);
+
+    // Zambretti-like simplified logic (valores escalados x10)
+    if(rain_rate_mm_h > 0.0f)
     {
-        copy_P(out, len, PSTR("PRED: LLUVIA PROBABLE/INMINENTE"));
-        return;
+        if(dpress_x10 < -5 || wind_now > 250)
+            return PRED_STATE_STORM;
+        return PRED_STATE_RAINING;
     }
-    if(dpress_total < -1.5f && hum_now > 75.0f)
-    {
-        copy_P(out, len, PSTR("PRED: POSIBLE LLUVIA (BAJADA PRESION)"));
-        return;
-    }
-    if(dpress_total > 1.0f && hum_now < 70.0f && wind_now < 15.0f)
-    {
-        copy_P(out, len, PSTR("PRED: MEJORANDO / SOLEADO"));
-        return;
-    }
-    if(press_now > 1023.0f && dpress_total >= -0.2f && hum_now < 60.0f)
-    {
-        copy_P(out, len, PSTR("PRED: ESTABLE / ANTICICLON"));
-        return;
-    }
-    if(hum_now > 90.0f && temp_now - dp_now < 2.0f)
-    {
-        copy_P(out, len, PSTR("PRED: NIEBLA/ROCIO PROBABLE"));
-        return;
-    }
-    if(wind_now > 25.0f && dpress_total < -0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: VIENTOS FUERTES + INESTABLE"));
-        return;
-    }
-    if(dpress_total > 0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: TENDENCIA A MEJORAR"));
-        return;
-    }
-    if(dpress_total < -0.5f)
-    {
-        copy_P(out, len, PSTR("PRED: TENDENCIA A EMPEORAR"));
-        return;
-    }
-    
-    copy_P(out, len, PSTR("PRED: TIEMPO ESTABLE"));
+    if(press_now < 10050 && dpress_x10 < -10 && hum_now > 800)
+        return PRED_STATE_RAIN_LIKELY;
+    if(dpress_x10 < -15 && hum_now > 750)
+        return PRED_STATE_RAIN_POSSIBLE;
+    if(dpress_x10 > 10 && hum_now < 700 && wind_now < 150)
+        return PRED_STATE_SUNNY;
+    if(press_now > 10230 && dpress_x10 >= -2 && hum_now < 600)
+        return PRED_STATE_ANTICYCLONE;
+    if(hum_now > 900 && temp_now - dp_now < 2.0f)
+        return PRED_STATE_FOG;
+    if(wind_now > 250 && dpress_x10 < -5)
+        return PRED_STATE_WINDY;
+    if(dpress_x10 > 5)
+        return PRED_STATE_IMPROVING;
+    if(dpress_x10 < -5)
+        return PRED_STATE_WORSENING;
+
+    return PRED_STATE_STABLE;
+}
+
+static const char pred_str_no_data[]       PROGMEM = "PRED: INSUFICIENTES DATOS";
+static const char pred_str_storm[]         PROGMEM = "PRED: LLUVIA + EMPEORANDO";
+static const char pred_str_raining[]       PROGMEM = "PRED: LLOVIENDO ACTUALMENTE";
+static const char pred_str_rain_likely[]   PROGMEM = "PRED: LLUVIA PROBABLE/INMINENTE";
+static const char pred_str_rain_possible[] PROGMEM = "PRED: POSIBLE LLUVIA (BAJADA PRESION)";
+static const char pred_str_sunny[]         PROGMEM = "PRED: MEJORANDO / SOLEADO";
+static const char pred_str_anticyclone[]   PROGMEM = "PRED: ESTABLE / ANTICICLON";
+static const char pred_str_fog[]           PROGMEM = "PRED: NIEBLA/ROCIO PROBABLE";
+static const char pred_str_windy[]         PROGMEM = "PRED: VIENTOS FUERTES + INESTABLE";
+static const char pred_str_improving[]     PROGMEM = "PRED: TENDENCIA A MEJORAR";
+static const char pred_str_worsening[]     PROGMEM = "PRED: TENDENCIA A EMPEORAR";
+static const char pred_str_stable[]        PROGMEM = "PRED: TIEMPO ESTABLE";
+
+static const char * const pred_state_texts[PRED_STATE_COUNT] PROGMEM = {
+    pred_str_no_data,
+    pred_str_storm,
+    pred_str_raining,
+    pred_str_rain_likely,
+    pred_str_rain_possible,
+    pred_str_sunny,
+    pred_str_anticyclone,
+    pred_str_fog,
+    pred_str_windy,
+    pred_str_improving,
+    pred_str_worsening,
+    pred_str_stable
+};
+
+const char *pred_state_text_P(pred_state_t state)
+{
+    if(state >= PRED_STATE_COUNT)
+        state = PRED_STATE_STABLE;
+
+    return (const char *)pgm_read_ptr(&pred_state_texts[state]);
+}
+
+const char *pred_forecast_P(void)
+{
+    return pred_state_text_P(pred_get_state());
+}
+
+void pred_forecast(char *out, uint16_t len)
+{
+    copy_P(out, len, pred_forecast_P());
 }
