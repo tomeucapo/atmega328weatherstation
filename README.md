@@ -8,11 +8,11 @@ The original trainer board includes an optocoupled input for pulse sensors, incl
   <img src="images/all_system.jpg" alt="Complete ATmega328P weather station system running" width="700">
 </p>
 
-| Base station | LoRa remote node |
+| Mounted base station | LoRa remote node |
 | --- | --- |
 | <img src="images/base_station.jpeg" alt="Base station" width="400"> | <img src="images/remote_node.jpeg" alt="LoRa remote node" width="400"> |
 
-| Weather station board | IO Expansion board |
+| Main board | I2C I/O Expansion board |
 | --- | --- |
 | <img src="images/board.jpg" alt="ATmega328P weather station board" width="400"> | <img src="images/io_expansion.jpg" alt="IO Expansion board" width="400"> |
 
