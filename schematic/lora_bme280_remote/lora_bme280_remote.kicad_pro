@@ -615,5 +615,8 @@
       "Root"
     ]
   ],
-  "text_variables": {}
+  "text_variables": {
+    "AUTHOR": "TCC",
+    "VERSION": "1.1"
+  }
 }

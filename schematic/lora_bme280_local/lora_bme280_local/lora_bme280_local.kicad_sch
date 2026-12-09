@@ -5,407 +5,6 @@
 	(uuid "0f1c87d2-97b7-4eb2-949b-1d4cba9407ab")
 	(paper "A4")
 	(lib_symbols
-		(symbol "74xx:74AHCT125"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at 0 1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "74AHCT125"
-				(at 0 -1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Quadruple Bus Buffer Gates With 3-State Outputs"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "buffer 3State"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "DIP*W7.62mm* SO14* SSOP?14* TSSOP?14* SOIC*3.9x8.7mm*P1.27mm*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "74AHCT125_1_0"
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 0 0)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at 0 -6.35 90)
-					(length 4.445)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74AHCT125_2_0"
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 0 0)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at 0 -6.35 90)
-					(length 4.445)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74AHCT125_3_0"
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 0 0)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at 0 -6.35 90)
-					(length 4.445)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74AHCT125_4_0"
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 0 0)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at 0 -6.35 90)
-					(length 4.445)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin tri_state line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74AHCT125_5_0"
-				(pin power_in line
-					(at 0 12.7 270)
-					(length 5.08)
-					(name "VCC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -12.7 90)
-					(length 5.08)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74AHCT125_5_1"
-				(rectangle
-					(start -5.08 7.62)
-					(end 5.08 -7.62)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "74xx:74LVC125"
 			(pin_names
 				(offset 1.016)
@@ -2801,10 +2400,10 @@
 		(uuid "791a5569-b143-4a5a-b57c-c2046e2e20fd")
 	)
 	(junction
-		(at 208.28 114.3)
+		(at 163.83 120.65)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7db6d7a2-7dba-4e15-a755-4aef21c62d00")
+		(uuid "8e0d6d48-5212-4fe2-8c01-1aa5f3e46ef8")
 	)
 	(junction
 		(at 172.72 82.55)
@@ -2813,7 +2412,7 @@
 		(uuid "938bae4a-be2a-47da-8393-792adef64295")
 	)
 	(junction
-		(at 125.73 99.06)
+		(at 123.19 111.76)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "abc6fbdb-5a58-42b0-9b4c-6faa58fc7916")
@@ -2878,17 +2477,7 @@
 	)
 	(wire
 		(pts
-			(xy 254 115.57) (xy 254 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0327e4d6-dd4b-4b8b-8911-6713c1da0703")
-	)
-	(wire
-		(pts
-			(xy 184.15 114.3) (xy 191.77 114.3)
+			(xy 149.86 120.65) (xy 163.83 120.65)
 		)
 		(stroke
 			(width 0)
@@ -3058,23 +2647,13 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 133.35) (xy 208.28 137.16)
+			(xy 163.83 139.7) (xy 163.83 143.51)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "495d9771-a502-4177-b5f1-9e9315129994")
-	)
-	(wire
-		(pts
-			(xy 208.28 114.3) (xy 207.01 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4ed5722c-ec22-456f-b53b-0d230b0fa739")
 	)
 	(wire
 		(pts
@@ -3088,7 +2667,7 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 107.95) (xy 132.08 111.76)
+			(xy 129.54 120.65) (xy 129.54 124.46)
 		)
 		(stroke
 			(width 0)
@@ -3128,16 +2707,6 @@
 	)
 	(wire
 		(pts
-			(xy 254 128.27) (xy 254 123.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5fd4b215-faef-4f48-bb0b-26a3b861217b")
-	)
-	(wire
-		(pts
 			(xy 92.71 110.49) (xy 96.52 110.49)
 		)
 		(stroke
@@ -3168,7 +2737,7 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 107.95) (xy 125.73 111.76)
+			(xy 123.19 120.65) (xy 123.19 124.46)
 		)
 		(stroke
 			(width 0)
@@ -3208,7 +2777,7 @@
 	)
 	(wire
 		(pts
-			(xy 149.86 114.3) (xy 158.75 114.3)
+			(xy 149.86 114.3) (xy 173.99 114.3)
 		)
 		(stroke
 			(width 0)
@@ -3238,16 +2807,6 @@
 	)
 	(wire
 		(pts
-			(xy 212.09 114.3) (xy 208.28 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "87cd50e9-c95a-4b6e-bd62-24f1246ddb82")
-	)
-	(wire
-		(pts
 			(xy 40.64 34.29) (xy 40.64 29.21)
 		)
 		(stroke
@@ -3268,7 +2827,7 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 99.06) (xy 132.08 99.06)
+			(xy 123.19 111.76) (xy 129.54 111.76)
 		)
 		(stroke
 			(width 0)
@@ -3328,7 +2887,7 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 100.33) (xy 125.73 99.06)
+			(xy 123.19 113.03) (xy 123.19 111.76)
 		)
 		(stroke
 			(width 0)
@@ -3338,7 +2897,7 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 99.06) (xy 132.08 100.33)
+			(xy 129.54 111.76) (xy 129.54 113.03)
 		)
 		(stroke
 			(width 0)
@@ -3348,7 +2907,7 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 118.11) (xy 208.28 114.3)
+			(xy 163.83 124.46) (xy 163.83 120.65)
 		)
 		(stroke
 			(width 0)
@@ -3448,6 +3007,16 @@
 	)
 	(wire
 		(pts
+			(xy 163.83 120.65) (xy 173.99 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de32f9ee-cd72-4829-b7ac-d98eeadebc79")
+	)
+	(wire
+		(pts
 			(xy 167.64 82.55) (xy 172.72 82.55)
 		)
 		(stroke
@@ -3468,7 +3037,7 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 99.06) (xy 125.73 95.25)
+			(xy 123.19 111.76) (xy 123.19 107.95)
 		)
 		(stroke
 			(width 0)
@@ -3627,7 +3196,7 @@
 		(uuid "47566ba5-564d-4a6a-bc97-aedf57dc94cf")
 	)
 	(label "RFM_RST_33"
-		(at 132.08 111.76 0)
+		(at 129.54 124.46 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3637,7 +3206,7 @@
 		(uuid "491c486f-992f-436b-b2c4-27f39ca1cf96")
 	)
 	(label "DIO0_33"
-		(at 184.15 114.3 0)
+		(at 149.86 120.65 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3667,7 +3236,7 @@
 		(uuid "56f12454-9adf-4d91-bf32-aa717184aa95")
 	)
 	(label "NSS_33"
-		(at 125.73 111.76 0)
+		(at 123.19 124.46 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3747,7 +3316,7 @@
 		(uuid "7821b57d-4bf5-4428-91eb-79788f9a1f93")
 	)
 	(label "DIO0"
-		(at 212.09 114.3 0)
+		(at 173.99 120.65 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4017,110 +3586,6 @@
 		(uuid "ffcaffb8-4a7c-4306-9315-37c9587415f9")
 	)
 	(symbol
-		(lib_id "74xx:74AHCT125")
-		(at 166.37 114.3 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "0578e9a6-9f58-4f92-9d07-6e8694560db8")
-		(property "Reference" "U3"
-			(at 166.37 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74AHCT125"
-			(at 166.37 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 166.37 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
-			(at 166.37 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Quadruple Bus Buffer Gates With 3-State Outputs"
-			(at 166.37 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "e3e78984-034f-43bd-b062-7cffaf5060ec")
-		)
-		(pin "1"
-			(uuid "ddd6d346-f3a0-4dec-abbd-127b5661faaa")
-		)
-		(pin "3"
-			(uuid "143a4f52-b441-497b-b63f-ceda202ba732")
-		)
-		(pin "12"
-			(uuid "707fb12d-0b75-4e1c-a292-3913bf6196d1")
-		)
-		(pin "4"
-			(uuid "10c55614-9778-4d65-8fab-8a754fad9b82")
-		)
-		(pin "6"
-			(uuid "774629a9-cf37-417b-9ed7-21eb595f853b")
-		)
-		(pin "13"
-			(uuid "27d1fc89-0769-41aa-bba2-f9e39a6fbaf7")
-		)
-		(pin "7"
-			(uuid "9f5e4714-51c1-4ad6-a674-26a608984921")
-		)
-		(pin "8"
-			(uuid "c7c8df22-d0be-4d74-b443-fc7e262b91b6")
-		)
-		(pin "10"
-			(uuid "28025f1a-354a-439a-a7c2-ed4f5aba255d")
-		)
-		(pin "11"
-			(uuid "c1e5e5af-a012-43f8-8402-fe9aa6d63901")
-		)
-		(pin "9"
-			(uuid "29a776d4-6a68-4dbc-9e46-a54327cb1c2f")
-		)
-		(pin "14"
-			(uuid "98c797ab-7395-4998-8de2-44e41e2a8b61")
-		)
-		(pin "5"
-			(uuid "012dba40-3b32-4703-8fc3-87b465d612b7")
-		)
-		(instances
-			(project ""
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "U3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 180.34 43.18 0)
 		(mirror x)
@@ -4267,68 +3732,6 @@
 			(project "lora_bme280_local"
 				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
 					(reference "#PWR0101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 199.39 120.65 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "14f72b85-d4e9-49d5-ba09-e9562739b685")
-		(property "Reference" "#PWR021"
-			(at 199.39 123.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 199.39 119.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 199.39 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 199.39 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 199.39 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2a09d6af-3133-456c-bf73-1eac2377c3d5")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR021")
 					(unit 1)
 				)
 			)
@@ -4816,7 +4219,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 208.28 129.54 270)
+		(at 163.83 135.89 270)
 		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4825,7 +4228,7 @@
 		(dnp no)
 		(uuid "3ce2458d-0d80-44db-b89a-9ed45c6a9286")
 		(property "Reference" "D2"
-			(at 200.66 131.1275 0)
+			(at 156.21 137.4775 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4833,7 +4236,7 @@
 			)
 		)
 		(property "Value" "RX_TX"
-			(at 203.2 131.1275 0)
+			(at 158.75 137.4775 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4841,7 +4244,7 @@
 			)
 		)
 		(property "Footprint" "LED_THT:LED_D3.0mm"
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4850,7 +4253,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4859,7 +4262,7 @@
 			)
 		)
 		(property "Description" "Light emitting diode"
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4868,7 +4271,7 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4877,7 +4280,7 @@
 			)
 		)
 		(property "Farnell" "3777906"
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4886,7 +4289,7 @@
 			)
 		)
 		(property "Farell" ""
-			(at 208.28 129.54 0)
+			(at 163.83 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5494,68 +4897,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 166.37 120.65 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "66931071-af31-4b2f-98f2-dda3fbbc3fae")
-		(property "Reference" "#PWR020"
-			(at 166.37 123.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 166.37 119.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 166.37 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 166.37 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 166.37 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "606b4a42-ca68-4567-8719-d4fd077f156d")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR020")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 146.05 31.75 0)
 		(unit 1)
@@ -6072,7 +5413,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 208.28 137.16 0)
+		(at 163.83 143.51 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6080,7 +5421,7 @@
 		(dnp no)
 		(uuid "7f313439-024c-41cc-b411-156629d1d320")
 		(property "Reference" "#PWR030"
-			(at 208.28 140.16 0)
+			(at 163.83 146.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6089,7 +5430,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 204.216 136.652 0)
+			(at 159.766 143.002 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6097,7 +5438,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 208.28 137.16 0)
+			(at 163.83 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6105,7 +5446,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 208.28 137.16 0)
+			(at 163.83 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6113,7 +5454,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 208.28 137.16 0)
+			(at 163.83 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6238,7 +5579,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 125.73 104.14 0)
+		(at 123.19 116.84 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6246,7 +5587,7 @@
 		(dnp no)
 		(uuid "826f5fb0-55e1-4c96-a4c2-6476a37b067c")
 		(property "Reference" "R5"
-			(at 128.73 101.14 0)
+			(at 126.19 113.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6254,7 +5595,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 128.73 107.14 0)
+			(at 126.19 119.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6262,7 +5603,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
-			(at 125.73 104.14 0)
+			(at 123.19 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6271,7 +5612,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 125.73 104.14 0)
+			(at 123.19 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6280,7 +5621,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 125.73 104.14 0)
+			(at 123.19 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6651,110 +5992,6 @@
 				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
 					(reference "#PWR018")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74AHCT125")
-		(at 199.39 114.3 0)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "91fb7a19-ba3c-44f5-ab3f-5bea7f114be2")
-		(property "Reference" "U3"
-			(at 199.39 105.41 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74AHCT125"
-			(at 199.39 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 199.39 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
-			(at 199.39 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Quadruple Bus Buffer Gates With 3-State Outputs"
-			(at 199.39 114.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "e3e78984-034f-43bd-b062-7cffaf5060ed")
-		)
-		(pin "1"
-			(uuid "ddd6d346-f3a0-4dec-abbd-127b5661faab")
-		)
-		(pin "3"
-			(uuid "143a4f52-b441-497b-b63f-ceda202ba733")
-		)
-		(pin "12"
-			(uuid "707fb12d-0b75-4e1c-a292-3913bf6196d2")
-		)
-		(pin "4"
-			(uuid "10c55614-9778-4d65-8fab-8a754fad9b83")
-		)
-		(pin "6"
-			(uuid "774629a9-cf37-417b-9ed7-21eb595f853c")
-		)
-		(pin "13"
-			(uuid "27d1fc89-0769-41aa-bba2-f9e39a6fbaf8")
-		)
-		(pin "7"
-			(uuid "9f5e4714-51c1-4ad6-a674-26a608984922")
-		)
-		(pin "8"
-			(uuid "c7c8df22-d0be-4d74-b443-fc7e262b91b7")
-		)
-		(pin "10"
-			(uuid "28025f1a-354a-439a-a7c2-ed4f5aba255e")
-		)
-		(pin "11"
-			(uuid "c1e5e5af-a012-43f8-8402-fe9aa6d63902")
-		)
-		(pin "9"
-			(uuid "29a776d4-6a68-4dbc-9e46-a54327cb1c30")
-		)
-		(pin "14"
-			(uuid "98c797ab-7395-4998-8de2-44e41e2a8b62")
-		)
-		(pin "5"
-			(uuid "012dba40-3b32-4703-8fc3-87b465d612b8")
-		)
-		(instances
-			(project ""
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "U3")
-					(unit 2)
 				)
 			)
 		)
@@ -7460,209 +6697,6 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74AHCT125")
-		(at 233.68 121.92 0)
-		(unit 5)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b0e6357c-6ea5-4f32-806e-d2053f74cdee")
-		(property "Reference" "U3"
-			(at 240.03 120.6499 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74AHCT125"
-			(at 240.03 123.1899 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 233.68 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
-			(at 233.68 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Quadruple Bus Buffer Gates With 3-State Outputs"
-			(at 233.68 121.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "6"
-			(uuid "6271e7d2-89f3-4423-a08b-bc7de9aa16ca")
-		)
-		(pin "1"
-			(uuid "c47cda8a-8c1d-4674-a2b5-65cf2489ed92")
-		)
-		(pin "5"
-			(uuid "ed01d1ac-05ff-49cd-bf8a-0b6d719abdc5")
-		)
-		(pin "3"
-			(uuid "b0dbd752-6d5a-43d6-adbc-fa4d08ee60ad")
-		)
-		(pin "2"
-			(uuid "e1b0d3e6-7bb2-409c-adae-90bfcefaa0b1")
-		)
-		(pin "4"
-			(uuid "963ed406-79a8-4426-bae5-2e6a1b960033")
-		)
-		(pin "8"
-			(uuid "251735c4-f75d-46c7-8aea-b9cb4c6f3ebf")
-		)
-		(pin "10"
-			(uuid "0a4caf06-950d-4698-823d-bd0324a58d26")
-		)
-		(pin "7"
-			(uuid "b59142a3-4179-43f7-b401-71b61cd0e8b1")
-		)
-		(pin "9"
-			(uuid "2a1a8633-fe9f-4053-ae8e-b6ab39d71a91")
-		)
-		(pin "12"
-			(uuid "393d09b0-2ced-44fb-aa13-c03fc89a01c2")
-		)
-		(pin "14"
-			(uuid "7ba67ab4-b8d7-4d64-b79f-344a3f5d26eb")
-		)
-		(pin "13"
-			(uuid "f96f61d8-f870-4e28-922a-e4db9b965007")
-		)
-		(pin "11"
-			(uuid "27878ad5-7fa7-415d-848b-2e56bba42514")
-		)
-		(instances
-			(project ""
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "U3")
-					(unit 5)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Small")
-		(at 254 120.65 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b644df1c-0188-49b8-bcce-7921f7685cb4")
-		(property "Reference" "C1"
-			(at 256.54 119.3735 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "100nF"
-			(at 256.54 121.9135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
-			(at 254 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 254 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 254 120.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Farnell" "1740547"
-			(at 254 120.65 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "CK05BX104K"
-			(at 254 120.65 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Farell" ""
-			(at 254 120.65 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "33974271-994d-496d-9806-950138150840")
-		)
-		(pin "1"
-			(uuid "319cdf63-f2bf-4ed1-85bd-7ce4775112ca")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
 		(at 180.34 30.48 0)
 		(mirror x)
@@ -7945,7 +6979,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 208.28 121.92 0)
+		(at 163.83 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7953,7 +6987,7 @@
 		(dnp no)
 		(uuid "c172eb94-9190-44a3-97df-b77c3ad6326c")
 		(property "Reference" "R1"
-			(at 211.28 118.92 0)
+			(at 166.83 125.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7961,7 +6995,7 @@
 			)
 		)
 		(property "Value" "2K2"
-			(at 211.28 124.92 0)
+			(at 166.83 131.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7969,7 +7003,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
-			(at 208.28 121.92 0)
+			(at 163.83 128.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7978,7 +7012,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 208.28 121.92 0)
+			(at 163.83 128.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7987,7 +7021,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 208.28 121.92 0)
+			(at 163.83 128.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8004,72 +7038,6 @@
 			(project "lora_bme280_local"
 				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
 					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 233.68 109.22 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "c3466834-7acc-40c6-8b0c-ed53b39eb50e")
-		(property "Reference" "#PWR023"
-			(at 233.68 113.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 233.68 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 233.68 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 233.68 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "bd17c95a-c4f5-494c-bdb8-2910cf2e20fc")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR023")
 					(unit 1)
 				)
 			)
@@ -8369,7 +7337,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 125.73 95.25 0)
+		(at 123.19 107.95 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8378,7 +7346,7 @@
 		(fields_autoplaced yes)
 		(uuid "e10f3026-2c0e-4cac-bdf3-51205d9b184b")
 		(property "Reference" "#PWR04"
-			(at 125.73 99.06 0)
+			(at 123.19 111.76 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8387,7 +7355,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 125.73 90.17 0)
+			(at 123.19 102.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8395,7 +7363,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 125.73 95.25 0)
+			(at 123.19 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8404,7 +7372,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 125.73 95.25 0)
+			(at 123.19 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8413,7 +7381,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 125.73 95.25 0)
+			(at 123.19 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8611,74 +7579,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 254 128.27 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e5780792-7b73-434e-8043-4c38fca5650b")
-		(property "Reference" "#PWR027"
-			(at 254 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 254 133.35 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 254 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 254 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 254 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "f79e8308-2d8b-437e-9337-9d9c21885436")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR027")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
-		(at 132.08 104.14 0)
+		(at 129.54 116.84 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8686,7 +7588,7 @@
 		(dnp no)
 		(uuid "e59a4549-d1f2-45a9-8edc-ccb6360c2ccf")
 		(property "Reference" "R6"
-			(at 135.08 101.14 0)
+			(at 132.54 113.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8694,7 +7596,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 135.08 107.14 0)
+			(at 132.54 119.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8702,7 +7604,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
-			(at 132.08 104.14 0)
+			(at 129.54 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8711,7 +7613,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 132.08 104.14 0)
+			(at 129.54 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8720,7 +7622,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 132.08 104.14 0)
+			(at 129.54 116.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8803,135 +7705,6 @@
 			(project "lora_bme280_local"
 				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
 					(reference "C10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 254 115.57 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ec5adef7-30c5-4787-b57f-ceef66341b0b")
-		(property "Reference" "#PWR026"
-			(at 254 119.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 254 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 254 115.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 254 115.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 254 115.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "0fe8d946-8b8f-49d8-b5da-2436b197bc9a")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR026")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 233.68 134.62 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ed02d253-6c0f-42a4-8e9c-50de041ef548")
-		(property "Reference" "#PWR022"
-			(at 233.68 137.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 233.68 131.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 233.68 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 233.68 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "010153dd-5e8d-418f-b259-7b084f4046ba")
-		)
-		(instances
-			(project "lora_bme280_local"
-				(path "/0f1c87d2-97b7-4eb2-949b-1d4cba9407ab"
-					(reference "#PWR022")
 					(unit 1)
 				)
 			)
