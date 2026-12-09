@@ -18,9 +18,12 @@ Remote (`src/lora_remote/CMakeLists.txt`, reuses the shared drivers):
 cd src/lora_remote && cmake -S . -B build && cmake --build build
 ```
 
-Para compilar la segunda remota, usar `-DLORA_NODE_ID=2` y otro directorio
-de build (por ejemplo `cmake -S . -B build_node2 -DLORA_NODE_ID=2` y luego
-`cmake --build build_node2`); la configuración predeterminada es ID 1.
+El ID del nodo remoto (`1..8`) se selecciona en el arranque mediante un DIP
+switch o jumpers de 3 bits en `PD5` (bit 0), `PD6` (bit 1) y `PD7` (bit 2) a
+`GND` (sin jumpers = ID 1; `PD5` a `GND` = ID 2, etc.), desconectando los
+pull-ups internos de los pines cerrados a `GND` para no consumir en sleep. Si
+no se montan jumpers, también se puede fijar el ID base en compilación con
+`-DLORA_NODE_ID=2` en otro directorio de build (`build_node2`).
 
 Outputs `firmware.elf` / `firmware.hex` and `firmware_remote.elf` / `firmware_remote.hex` under each `build/` (all `build/` dirs are gitignored; flash targets run `avrdude -c dragon_isp` but `avrdude` is not installed on this machine).
 

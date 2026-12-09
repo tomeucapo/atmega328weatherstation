@@ -3025,6 +3025,304 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Switch:SW_DIP_x03"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "SW"
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SW_DIP_x03"
+				(at 0 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "3x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "dip switch"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "SW?DIP?x3*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "SW_DIP_x03_0_0"
+				(circle
+					(center -2.032 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -2.032 -2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 2.667) (xy 2.3622 3.7084)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 0.127) (xy 2.3622 1.1684)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 -2.413) (xy 2.3622 -1.3716)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 -2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SW_DIP_x03_0_1"
+				(rectangle
+					(start -3.81 5.08)
+					(end 3.81 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "SW_DIP_x03_1_1"
+				(pin passive line
+					(at -7.62 2.54 0)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 0 0)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -2.54 0)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 5.08)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Transistor_FET:AO3401A"
 			(pin_names
 				(hide yes)
@@ -3754,6 +4052,18 @@
 		(uuid "967a70fc-75a6-48cf-843d-05cb8a1af2eb")
 	)
 	(junction
+		(at 189.23 189.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c734465b-dc72-4978-a169-86e8b47bc6bd")
+	)
+	(junction
+		(at 189.23 191.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cc15d639-e629-468b-ad23-dd45fb56a830")
+	)
+	(junction
 		(at 29.21 241.3)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3780,24 +4090,12 @@
 		(uuid "2f263251-e149-4a60-9b85-6e3a159e05b1")
 	)
 	(no_connect
-		(at 144.78 191.77)
-		(uuid "34b80572-b99e-4a79-ae91-07a51e9cca80")
-	)
-	(no_connect
 		(at 261.62 127)
 		(uuid "42ef3473-6bbf-48a9-94b9-fef6aed39c82")
 	)
 	(no_connect
 		(at 240.03 134.62)
 		(uuid "61de7128-b78f-43e8-81d7-4d198d9ba7e0")
-	)
-	(no_connect
-		(at 144.78 186.69)
-		(uuid "7c9e3171-9a82-467b-9325-2d26bad6638a")
-	)
-	(no_connect
-		(at 144.78 189.23)
-		(uuid "b4af07a8-b9db-44dc-bb66-36e83d3921be")
 	)
 	(no_connect
 		(at 144.78 135.89)
@@ -3890,6 +4188,16 @@
 			(type default)
 		)
 		(uuid "1109bcf1-3ea0-4710-8c19-4c4fbec782b6")
+	)
+	(wire
+		(pts
+			(xy 173.99 191.77) (xy 144.78 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12051dea-8c43-42fd-801c-8eba07229b89")
 	)
 	(wire
 		(pts
@@ -4003,6 +4311,16 @@
 	)
 	(wire
 		(pts
+			(xy 173.99 186.69) (xy 144.78 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "328a4e5c-111b-4235-8bc6-6bb7150a4749")
+	)
+	(wire
+		(pts
 			(xy 29.21 241.3) (xy 40.64 241.3)
 		)
 		(stroke
@@ -4093,6 +4411,16 @@
 	)
 	(wire
 		(pts
+			(xy 189.23 191.77) (xy 189.23 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46df7191-a320-40cc-a860-f5d3c774dd44")
+	)
+	(wire
+		(pts
 			(xy 196.85 124.46) (xy 190.5 124.46)
 		)
 		(stroke
@@ -4133,6 +4461,16 @@
 	)
 	(wire
 		(pts
+			(xy 173.99 189.23) (xy 144.78 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "49afcd6a-297a-44a9-9b35-77e105d97a65")
+	)
+	(wire
+		(pts
 			(xy 148.59 143.51) (xy 144.78 143.51)
 		)
 		(stroke
@@ -4150,6 +4488,16 @@
 			(type default)
 		)
 		(uuid "4bd00de2-829d-4348-a53b-24f7dd524216")
+	)
+	(wire
+		(pts
+			(xy 189.23 189.23) (xy 189.23 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4c2e0ed8-aa38-4046-9fbf-639f6f16ca2b")
 	)
 	(wire
 		(pts
@@ -4320,6 +4668,16 @@
 			(type default)
 		)
 		(uuid "6c2f7347-54e5-4ddc-b33e-32cefdaa50a3")
+	)
+	(wire
+		(pts
+			(xy 189.23 186.69) (xy 189.23 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "720dffdd-7eee-46ac-8140-18682d8df3b3")
 	)
 	(wire
 		(pts
@@ -6732,6 +7090,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Switch:SW_DIP_x03")
+		(at 181.61 189.23 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "4b1a0d96-9184-4f4f-8e84-b28d9be88210")
+		(property "Reference" "SW1"
+			(at 181.61 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "NODE_ID"
+			(at 181.61 181.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-6_W7.62mm"
+			(at 181.61 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 181.61 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "3x DIP Switch, Single Pole Single Throw (SPST) switch, small symbol"
+			(at 181.61 189.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "967834f6-6066-4dd3-8ab1-96ecee0c52ec")
+		)
+		(pin "1"
+			(uuid "fbadcfa1-0fd6-4b4f-bdc8-7b0efeba5ed0")
+		)
+		(pin "6"
+			(uuid "9c62abc8-ad31-42f7-a81e-499dc00307ea")
+		)
+		(pin "5"
+			(uuid "bfdf3bb8-2748-4969-a258-77beab76b361")
+		)
+		(pin "2"
+			(uuid "3e41939d-c6ac-4831-8ca5-012df701ba69")
+		)
+		(pin "3"
+			(uuid "8ee4990e-ee93-49ac-ac34-275694ef6cb7")
+		)
+		(instances
+			(project ""
+				(path "/1d7ecd79-e320-491c-8d2c-d54d941e4b0d"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 45.72 250.19 0)
 		(unit 1)
@@ -7476,6 +7914,68 @@
 			(project "lora_bme280_remote"
 				(path "/1d7ecd79-e320-491c-8d2c-d54d941e4b0d"
 					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 189.23 195.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "640ef8a1-39b5-4e62-8da6-e937a51b5813")
+		(property "Reference" "#PWR037"
+			(at 189.23 198.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 192.024 195.326 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 189.23 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 189.23 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 189.23 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d56f43a3-6685-48c3-80d6-b9d21ac502ce")
+		)
+		(instances
+			(project "lora_bme280_remote"
+				(path "/1d7ecd79-e320-491c-8d2c-d54d941e4b0d"
+					(reference "#PWR037")
 					(unit 1)
 				)
 			)

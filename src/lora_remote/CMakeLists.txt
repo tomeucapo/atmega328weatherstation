@@ -3,11 +3,11 @@ cmake_minimum_required(VERSION 3.16)
 # Nodo remoto LoRa: ATmega328P a 3.3 V / 8 MHz.
 set(MCU atmega328p)
 set(F_CPU 8000000UL)
-set(LORA_NODE_ID 1 CACHE STRING "ID de este nodo LoRa (1 o 2)")
+set(LORA_NODE_ID 1 CACHE STRING "ID base de este nodo LoRa (1..8, sumado al DIP switch PD5..PD7)")
 option(LORA_DEBUG_UART "Enviar diagnostico por UART en PD1/TXD" OFF)
 
-if(NOT LORA_NODE_ID STREQUAL "1" AND NOT LORA_NODE_ID STREQUAL "2")
-    message(FATAL_ERROR "LORA_NODE_ID debe ser 1 o 2")
+if(LORA_NODE_ID LESS 1 OR LORA_NODE_ID GREATER 8)
+    message(FATAL_ERROR "LORA_NODE_ID debe estar entre 1 y 8")
 endif()
 
 # ==============================

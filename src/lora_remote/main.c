@@ -39,9 +39,12 @@
 #define LORA_NODE_ID 1
 #endif
 
-#if LORA_NODE_ID < 1 || LORA_NODE_ID > 2
-#error "LORA_NODE_ID debe ser 1 o 2"
+#if LORA_NODE_ID < 1 || LORA_NODE_ID > 8
+#error "LORA_NODE_ID debe estar entre 1 y 8"
 #endif
+
+// DIP switch de 3 bits en PD5 (bit 0), PD6 (bit 1) y PD7 (bit 2) hacia GND.
+#define NODE_SW_MASK ((uint8_t)((1 << PD5) | (1 << PD6) | (1 << PD7)))
 
 #define LED_DDR  DDRB
 #define LED_PORT PORTB
@@ -197,19 +200,52 @@ static uint16_t read_battery_mv(void)
                        scale_denominator / 2) / scale_denominator);
 }
 
+// Lee el DIP switch en PD5..PD7 (activo a nivel bajo hacia GND) y apaga
+// los pull-ups internos de los contactos cerrados para no consumir en sleep.
+// Debe llamarse antes de activar DIDR1 (AIN0D/AIN1D comparten PD6/PD7).
+static uint8_t read_node_id(void)
+{
+    uint8_t pins;
+    uint8_t offset = 0;
+
+    DDRD &= (uint8_t)~NODE_SW_MASK;
+    PORTD |= NODE_SW_MASK;
+    _delay_us(10);
+
+    pins = PIND & NODE_SW_MASK;
+
+    // Conserva el pull-up solo en los pines abiertos (nivel 1); en los
+    // cerrados a GND (nivel 0) lo desconecta para evitar ~95 uA por switch.
+    PORTD = (PORTD & (uint8_t)~NODE_SW_MASK) | pins;
+
+    if(!(pins & (1 << PD5)))
+        offset |= 0x01;
+    if(!(pins & (1 << PD6)))
+        offset |= 0x02;
+    if(!(pins & (1 << PD7)))
+        offset |= 0x04;
+
+    return (uint8_t)(LORA_NODE_ID + offset);
+}
+
 int main(void)
 {
     uint16_t seq = 0;
+    uint8_t node_id;
+
+    // Leer el DIP switch (PD5..PD7) antes de deshabilitar buffers digitales
+    // en DIDR1 (AIN0/AIN1 comparten PD6/PD7).
+    node_id = read_node_id();
 
     // El nodo usa SPI, TWI, UART (solo debug) y ADC; apagar comparador
     // analogico, buffers digitales en pines ADC/AIN y timers no usados.
     ACSR = (1 << ACD);
     DIDR0 = 0x3F;
     DIDR1 = (1 << AIN1D) | (1 << AIN0D);
-    // Activar pull-up en pines GPIO no usados (PC1..PC3, PD0, PD5..PD7, PB2)
-    // para evitar entradas flotantes durante power-down.
+    // Activar pull-up en pines GPIO no usados (PC1..PC3, PD0); PD5..PD7 ya
+    // quedaron configurados por read_node_id() segun el estado del DIP switch.
     PORTC |= (1 << PC1) | (1 << PC2) | (1 << PC3);
-    PORTD |= (1 << PD0) | (1 << PD5) | (1 << PD6) | (1 << PD7);
+    PORTD |= (1 << PD0);
 #if !LORA_DEBUG_UART
     PORTD |= (1 << PD1);
 #endif
@@ -220,7 +256,7 @@ int main(void)
     power_usart0_enable();
     debug_uart_init();
     debug_uart_string_P(PSTR("LoRa remote boot, node="));
-    debug_uart_u16(LORA_NODE_ID);
+    debug_uart_u16(node_id);
     debug_uart_string_P(PSTR("\r\n"));
 #else
     power_usart0_disable();
@@ -286,14 +322,18 @@ int main(void)
 
     sei();
 
-#if LORA_NODE_ID == 2
-    // Desfase inicial de 32 s para reducir colisiones con el nodo 1.
+    // Desfase inicial para nodos > 1 con el fin de reducir colisiones.
+    if(node_id > 1)
+    {
+        uint8_t slots = (node_id == 2) ? 4 : (uint8_t)(node_id - 1);
 #if LORA_DEBUG_UART
-    debug_uart_string_P(PSTR("Initial TX offset: 32 s\r\n"));
+        debug_uart_string_P(PSTR("Initial TX offset (s): "));
+        debug_uart_u16((uint16_t)slots * WDT_PERIOD_S);
+        debug_uart_string_P(PSTR("\r\n"));
 #endif
-    for(uint8_t i = 0; i < 4; i++)
-        sleep_8s();
-#endif
+        for(uint8_t i = 0; i < slots; i++)
+            sleep_8s();
+    }
 
     while(1)
     {
@@ -308,7 +348,7 @@ int main(void)
             uint8_t tx_ok;
 
             battery_mv = read_battery_mv();
-            lora_build_weather(&frame, LORA_NODE_ID, seq, temp_x10, hum_x10,
+            lora_build_weather(&frame, node_id, seq, temp_x10, hum_x10,
                                press_hpa, battery_mv);
 
 #if LORA_DEBUG_UART

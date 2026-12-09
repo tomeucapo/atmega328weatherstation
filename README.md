@@ -4,11 +4,19 @@ Firmware and KiCad designs for an ATmega328P weather station and its battery-pow
 
 The original trainer board includes an optocoupled input for pulse sensors, including 24 V anemometers, and an FT232 USB-to-serial interface.
 
+<p align="center">
+  <img src="images/all_system.jpg" alt="Complete ATmega328P weather station system running" width="700">
+</p>
+
+| Base station | LoRa remote node |
+| --- | --- |
+| <img src="images/base_station.jpeg" alt="Base station" width="400"> | <img src="images/remote_node.jpeg" alt="LoRa remote node" width="400"> |
+
 | Weather station board | IO Expansion board |
 | --- | --- |
 | <img src="images/board.jpg" alt="ATmega328P weather station board" width="400"> | <img src="images/io_expansion.jpg" alt="IO Expansion board" width="400"> |
 
-[PCB project page](https://www.pcbway.com/project/shareproject/Anemometer_with_ATMega128P_fbefd825.html) · [Master schematic (PDF)](schematic/anemometre.pdf) · [IOExtension schematic (PDF)](schematic/IOExtension/IOExtension/IOExtension.pdf) · [Local LoRa/BME280 schematic (PDF)](schematic/lora_bme280_local/lora_bme280_local/lora_bme280_local.pdf)
+[PCB project page](https://www.pcbway.com/project/shareproject/Anemometer_with_ATMega128P_fbefd825.html) · [Master schematic (PDF)](schematic/anemometre.pdf) · [IOExtension schematic (PDF)](schematic/IOExtension/IOExtension/IOExtension.pdf) · [Local LoRa/BME280 schematic (PDF)](schematic/lora_bme280_local/lora_bme280_local/lora_bme280_local.pdf) · [Remote LoRa/BME280 schematic (PDF)](schematic/lora_bme280_remote/lora_bme280_remote.pdf)
 
 <p align="center">
   Thanks to<br>
@@ -21,7 +29,7 @@ The original trainer board includes an optocoupled input for pulse sensors, incl
 
 - Wind speed from an anemometer and rainfall counting.
 - Local temperature from a DS18B20 and indoor temperature, humidity and pressure from a BME280.
-- SSD1306 OLED with text and temperature-graph views.
+- SSD1306 OLED with text, temperature-graph, and weather-icon forecast views.
 - MCP23017 I/O expander, including an external LED and view button.
 - I²C EEPROM logging and weather forecast calculations.
 - SX1276/78 LoRa support for up to two remote BME280 nodes.
@@ -49,7 +57,16 @@ The master MCU operates at 8 MHz. The RFM95W/Ra-02 LoRa module is a **3.3 V devi
 
 ### LoRa remote node
 
-The remote uses an ATmega328P at 3.3 V / 8 MHz, a BME280 and an SX127x radio. It transmits approximately every 64 seconds and sleeps between transmissions. Build node 1 by default; node 2 starts with a 32-second offset to reduce collisions. The master marks a node offline after 180 seconds without a packet.
+The remote uses an ATmega328P at 3.3 V / 8 MHz, a BME280 and an SX127x radio. It transmits approximately every 64 seconds and sleeps between transmissions. The master marks a node offline after 180 seconds without a packet.
+
+The node ID (`1`–`8`) is selected at startup via a 3-bit DIP switch or jumpers on `PD5` (bit 0), `PD6` (bit 1) and `PD7` (bit 2) connected to `GND`:
+
+- All switches open (`000`) → **Node 1**
+- `PD5` closed to `GND` (`001`) → **Node 2** (32 s initial TX offset)
+- `PD6` closed to `GND` (`010`) → **Node 3** (16 s initial TX offset)
+- Up to `PD5`+`PD6`+`PD7` closed (`111`) → **Node 8**
+
+No external pull-up resistors are required: the firmware briefly enables the ATmega328P internal pull-ups at boot to read `PD5`–`PD7`, then disables the pull-ups on any closed (`GND`) inputs so they draw 0 µA during power-down sleep.
 
 For remote battery measurement, use a divider VIN—330 kΩ—PC0/ADC0—10 kΩ—GND and 100 nF from PC0 to GND. This keeps PC0 below AVCC for VIN up to 6 V. The firmware resistor constants must match this wiring. Calibrate the ADC reference for best accuracy.
 
@@ -75,7 +92,7 @@ cmake -S src/lora_remote -B src/lora_remote/build
 cmake --build src/lora_remote/build
 ```
 
-To build node 2, use a separate build directory:
+A single firmware image supports all remote nodes when using the `PD5`–`PD7` DIP switch / jumpers. If the hardware does not have the DIP switch populated, you can still set the base node ID at compile time in a separate build directory:
 
 ```sh
 cmake -S src/lora_remote -B src/lora_remote/build_node2 -DLORA_NODE_ID=2
@@ -120,7 +137,7 @@ The master UART is 9600 baud, 8N1 on PD0/PD1, exposed through the onboard FT232.
 
 Unrecognized commands or invalid arguments reply with `ERR`.
 
-The OLED cycles through five views (via the `VIEW` command or the button on MCP23017 `GPA7`): main local summary (wind, rain rate, exterior DS18B20 and indoor BME280 temperatures, uptime), local BME280 node (`TEMP`, `HUM`, `PRES`), remote node 1 telemetry, a 64-sample temperature history graph, and the weather forecast screen. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
+The OLED cycles through five views (via the `VIEW` command or the button on MCP23017 `GPA7`): main local summary (wind, rain rate, exterior DS18B20 and indoor BME280 temperatures, run time), local BME280 node (`TEMP`, `HUM`, `PRES`), remote node 1 telemetry, a 64-sample temperature history graph, and the weather forecast screen with status icons. `src/test.py` is an older host-side script and still uses legacy `@STAT_*` command names.
 
 ## Repository layout
 
