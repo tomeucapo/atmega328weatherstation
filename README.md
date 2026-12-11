@@ -1,4 +1,4 @@
-# ATmega328P Weather Station
+# Meteonexus Weather Station
 
 Firmware and KiCad designs for an ATmega328P weather station and its battery-powered LoRa sensor nodes. The master reads local wind, rain and temperature sensors, displays measurements on an OLED, stores records in I²C EEPROM, and receives remote BME280 readings over LoRa.
 
