@@ -5,6 +5,7 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <avr/pgmspace.h>
+#include <avr/wdt.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <util/delay.h>
@@ -203,6 +204,12 @@ void calculate_anemo_velocity(void)
 
 int main(void)
 {
+    // Tras un reset por watchdog hay que desactivarlo cuanto antes; se
+    // guarda el motivo para informarlo por UART una vez inicializada.
+    uint8_t reset_flags = MCUSR;
+    MCUSR = 0;
+    wdt_disable();
+
     io_init();
     uart_init();
     timer1_init();
@@ -245,6 +252,9 @@ int main(void)
 
     uart_tx_string_P(PSTR("*** ATMEGA328P WEATHER 1.0\r\n"));
 
+    if(reset_flags & (1 << WDRF))
+        uart_tx_string_P(PSTR("RESET=WATCHDOG\r\n"));
+
     if(mcp_present)
     {
         uart_tx_string_P(PSTR("MCP23017 DETECTED I2C ADDR=0x"));
@@ -276,8 +286,15 @@ int main(void)
         lora_probe();
     }
 
+    // Red de seguridad: si una tarea vuelve a bloquearse, el watchdog
+    // reinicia la estacion en lugar de dejarla muerta. El refresco se hace
+    // en el bucle principal; las tareas que pueden durar mas (volcado de la
+    // EEPROM) lo refrescan tambien en su interior.
+    wdt_enable(WDTO_8S);
+
     while(1)
     {
+        wdt_reset();
         sched_manage();
     }
 }

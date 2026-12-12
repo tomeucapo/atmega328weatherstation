@@ -2,8 +2,10 @@
 #include "eeprom.h"
 #include "uart.h"
 #include <avr/pgmspace.h>
+#include <avr/wdt.h>
 
-#define DATALOGGER_RECORD_SIZE 18
+// Debe coincidir con EEPROM_REC_SIZE (registro v2 de 24 B en la 24LC64).
+#define DATALOGGER_RECORD_SIZE 24
 
 static int16_t scale_temp(float temp_c)
 {
@@ -135,6 +137,9 @@ void datalogger_dump(void)
 
     for(uint32_t i = 0; i < total; i++)
     {
+        // El volcado completo puede superar el timeout del watchdog.
+        wdt_reset();
+
         if(!eeprom_read_record(i, bytes))
             continue;
 

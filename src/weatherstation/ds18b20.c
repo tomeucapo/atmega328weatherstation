@@ -23,8 +23,17 @@ static uint8_t ds18b20_spi_suspend(void)
 
 static void ds18b20_spi_resume(uint8_t was_enabled)
 {
-    if(was_enabled)
-        SPCR |= (1 << MSTR) | (1 << SPE);
+    if(!was_enabled)
+        return;
+
+    // PB2 es a la vez SS del SPI y el bus 1-Wire. Si se deja como entrada,
+    // el ruido del cable exterior del DS18B20 puede bajarlo mientras el SPI
+    // esta en modo maestro: eso limpia MSTR y spi_transfer() se queda
+    // esperando SPIF indefinidamente (solo seguiria parpadeando el LED).
+    // Por eso SS se deja siempre como salida en alto antes de reactivar SPI.
+    DS18B20_DDR |= (1 << DS18B20_BIT);
+    DS18B20_PORT |= (1 << DS18B20_BIT);
+    SPCR |= (1 << MSTR) | (1 << SPE);
 }
 
 void ds18b20_init(void)

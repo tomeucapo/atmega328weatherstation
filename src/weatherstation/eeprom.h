@@ -6,11 +6,11 @@
 // Backend de almacenamiento EEPROM I2C 24LC64.
 void eeprom_init(void);
 
-// Escribe los 18 bytes serializados del registro en el buffer circular.
+// Escribe los 24 bytes serializados del registro en el buffer circular.
 void eeprom_write_record(const uint8_t *record);
 
 // Lee un registro usando su indice cronologico (0 = mas antiguo).
-// El caller proporciona un buffer de al menos 18 bytes.
+// El caller proporciona un buffer de al menos 24 bytes.
 uint8_t eeprom_read_record(uint32_t index, uint8_t *record);
 
 // Indice del primer registro disponible en orden cronologico.

@@ -10,6 +10,10 @@
 
 #define UBRR_VALUE ((F_CPU/16/UART_BAUD)-1)
 
+// A 9600 baudios un byte tarda ~1 ms; el limite evita que un fallo del
+// periferico deje el bucle principal esperando UDRE indefinidamente.
+#define UART_TX_TIMEOUT 20000U
+
 // ======================================================
 // UART 9600 8N1
 // RX por interrupcion con buffer circular: no se pierden
@@ -49,8 +53,16 @@ ISR(USART_RX_vect)
 
 void uart_tx_char(char c)
 {
-    while(!(UCSR0A & (1<<UDRE0)));
-    UDR0 = c;
+    uint16_t guard;
+
+    for(guard = 0; guard < UART_TX_TIMEOUT; guard++)
+    {
+        if(UCSR0A & (1<<UDRE0))
+        {
+            UDR0 = c;
+            return;
+        }
+    }
 }
 
 void uart_tx_string(const char* s)

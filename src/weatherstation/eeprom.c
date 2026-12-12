@@ -22,8 +22,8 @@
 //   [6..7]  temperatura * 10 (C)      (int16  LE)
 //   [8..11] contador de lluvia        (uint32 LE)
 //   [12..13] humedad * 10 (%RH)       (uint16 LE)
-//   [14..17] presion * 10 (hPa)       (uint32 LE)
-//   [18..23] reservado
+//   [14..15] presion * 10 (hPa)       (uint16 LE)
+//   [16..23] reservado
 // ======================================================
 
 #define EEPROM_BASE_ADDR 0x54  // A2=1, A1=0, A0=0 (1010 A2 A1 A0)
@@ -64,7 +64,10 @@ static void eeprom_wait_ready(uint8_t slave_w)
     for(guard = 0; guard < 100; guard++)
     {
         if(twi_start())
+        {
+            twi_stop();
             return;
+        }
 
         if(twi_write_byte(slave_w) == 0)
         {
